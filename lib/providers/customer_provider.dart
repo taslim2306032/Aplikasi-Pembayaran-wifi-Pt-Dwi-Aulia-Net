@@ -1,0 +1,112 @@
+import 'package:flutter/material.dart';
+import '../data/database_helper.dart';
+import '../data/models/package_model.dart';
+import '../data/models/bill_model.dart';
+import '../data/models/complaint_model.dart';
+
+class CustomerProvider with ChangeNotifier {
+  final DatabaseHelper _dbHelper = DatabaseHelper.instance;
+
+  List<BillModel> _bills = [];
+  List<ComplaintModel> _complaints = [];
+  PackageModel? _activePackage;
+  bool _isLoading = false;
+
+  List<BillModel> get bills => _bills;
+  List<ComplaintModel> get complaints => _complaints;
+  PackageModel? get activePackage => _activePackage;
+  bool get isLoading => _isLoading;
+
+  List<BillModel> get unpaidBills => _bills.where((b) => b.status == 'unpaid').toList();
+  List<BillModel> get paidBills => _bills.where((b) => b.status == 'paid').toList();
+
+  Future<void> fetchCustomerData(int userId, int? packageId) async {
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      // 1. Fetch package
+      if (packageId != null) {
+        _activePackage = await _dbHelper.getPackage(packageId);
+      } else {
+        _activePackage = null;
+      }
+
+      // 2. Fetch bills
+      _bills = await _dbHelper.getBillsByUserId(userId);
+
+      // 3. Fetch complaints
+      _complaints = await _dbHelper.getComplaintsByUserId(userId);
+    } catch (e) {
+      debugPrint("Fetch customer data error: $e");
+    }
+
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  Future<bool> payBill(int billId, String paymentMethod) async {
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      final billIndex = _bills.indexWhere((b) => b.id == billId);
+      if (billIndex != -1) {
+        final now = DateTime.now();
+        final paymentDateStr = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}";
+        
+        final updatedBill = _bills[billIndex].copyWith(
+          status: 'paid',
+          paymentDate: paymentDateStr,
+          paymentMethod: paymentMethod,
+        );
+
+        final rows = await _dbHelper.updateBill(updatedBill);
+        if (rows > 0) {
+          _bills[billIndex] = updatedBill;
+          _isLoading = false;
+          notifyListeners();
+          return true;
+        }
+      }
+    } catch (e) {
+      debugPrint("Pay bill error: $e");
+    }
+
+    _isLoading = false;
+    notifyListeners();
+    return false;
+  }
+
+  Future<bool> submitComplaint(int userId, String title, String description) async {
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      final now = DateTime.now();
+      final dateStr = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}";
+      
+      final newComplaint = ComplaintModel(
+        userId: userId,
+        title: title,
+        description: description,
+        status: 'pending',
+        createdAt: dateStr,
+      );
+
+      final id = await _dbHelper.insertComplaint(newComplaint);
+      if (id > 0) {
+        _complaints.insert(0, newComplaint.copyWith(id: id));
+        _isLoading = false;
+        notifyListeners();
+        return true;
+      }
+    } catch (e) {
+      debugPrint("Submit complaint error: $e");
+    }
+
+    _isLoading = false;
+    notifyListeners();
+    return false;
+  }
+}
