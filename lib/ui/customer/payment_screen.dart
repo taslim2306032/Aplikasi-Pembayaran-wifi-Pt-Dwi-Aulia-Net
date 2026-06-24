@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../../providers/customer_provider.dart';
@@ -22,8 +24,56 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   final double _adminFee = 2500.0;
 
+  // --- Payment Details Data ---
+  final Map<String, Map<String, String>> _methodDetails = {
+    'BCA Virtual Account': {
+      'number': '8830108123456789',
+      'holder': 'DWI AULIA NET',
+      'type': 'Bank BCA',
+    },
+    'Mandiri Virtual Account': {
+      'number': '9034208123456789',
+      'holder': 'DWI AULIA NET',
+      'type': 'Bank Mandiri',
+    },
+    'BNI Virtual Account': {
+      'number': '8241008123456789',
+      'holder': 'DWI AULIA NET',
+      'type': 'Bank BNI',
+    },
+    'BRI Virtual Account': {
+      'number': '1120108123456789',
+      'holder': 'DWI AULIA NET',
+      'type': 'Bank BRI',
+    },
+    'Dana E-Wallet': {
+      'number': '0812-3456-7890',
+      'holder': 'DWI AULIA NET',
+      'type': 'DANA',
+    },
+    'OVO E-Wallet': {
+      'number': '0812-3456-7890',
+      'holder': 'DWI AULIA NET',
+      'type': 'OVO',
+    },
+    'GoPay E-Wallet': {
+      'number': '0812-3456-7890',
+      'holder': 'DWI AULIA NET',
+      'type': 'GoPay',
+    },
+    'LinkAja E-Wallet': {
+      'number': '0812-3456-7890',
+      'holder': 'DWI AULIA NET',
+      'type': 'LinkAja',
+    },
+  };
+
   String _formatRupiah(double amount) {
-    final formatter = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+    final formatter = NumberFormat.currency(
+      locale: 'id_ID',
+      symbol: 'Rp ',
+      decimalDigits: 0,
+    );
     return formatter.format(amount);
   }
 
@@ -34,12 +84,18 @@ class _PaymentScreenState extends State<PaymentScreen> {
       _isProcessing = true;
     });
 
-    final customerProvider = Provider.of<CustomerProvider>(context, listen: false);
+    final customerProvider = Provider.of<CustomerProvider>(
+      context,
+      listen: false,
+    );
 
     // Simulate network delay for bank authorization
     await Future.delayed(const Duration(seconds: 2));
 
-    final success = await customerProvider.payBill(widget.bill.id!, _selectedMethod!);
+    final success = await customerProvider.payBill(
+      widget.bill.id!,
+      _selectedMethod!,
+    );
 
     setState(() {
       _isProcessing = false;
@@ -81,10 +137,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
               const Text(
                 'Mohon jangan tutup aplikasi atau menekan tombol kembali.',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AppTheme.textLight,
-                ),
+                style: TextStyle(fontSize: 12, color: AppTheme.textLight),
               ),
             ],
           ),
@@ -131,7 +184,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   style: TextStyle(color: AppTheme.textLight, fontSize: 13),
                 ),
                 const SizedBox(height: 32),
-                
+
                 // Digital Receipt Card
                 Card(
                   color: Colors.white,
@@ -150,18 +203,28 @@ class _PaymentScreenState extends State<PaymentScreen> {
                           ),
                         ),
                         const Divider(height: 24),
-                        _buildReceiptRow('Produk Layanan', 'Dwi Aulia Net Internet'),
+                        _buildReceiptRow(
+                          'Produk Layanan',
+                          'Dwi Aulia Net Internet',
+                        ),
                         _buildReceiptRow('Periode Tagihan', widget.bill.month),
                         _buildReceiptRow('Tanggal Bayar', dateStr),
                         _buildReceiptRow('Metode Pembayaran', _selectedMethod!),
-                        _buildReceiptRow('Status Transaksi', 'LUNAS / BERHASIL', isSuccessVal: true),
+                        _buildReceiptRow(
+                          'Status Transaksi',
+                          'LUNAS / BERHASIL',
+                          isSuccessVal: true,
+                        ),
                         const Divider(height: 24),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             const Text(
                               'Total Pembayaran',
-                              style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.textDark),
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: AppTheme.textDark,
+                              ),
                             ),
                             Text(
                               _formatRupiah(totalPayment),
@@ -178,7 +241,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   ),
                 ),
                 const SizedBox(height: 40),
-                
+
                 CustomButton(
                   text: 'Kembali Ke Beranda',
                   onPressed: () {
@@ -194,10 +257,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
     return Scaffold(
       backgroundColor: AppTheme.background,
-      appBar: AppBar(
-        title: const Text('Pembayaran Tagihan'),
-        elevation: 0,
-      ),
+      appBar: AppBar(title: const Text('Pembayaran Tagihan'), elevation: 0),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20.0),
         child: Column(
@@ -212,10 +272,17 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   children: [
                     const Text(
                       'Rincian Transaksi',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppTheme.textDark),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                        color: AppTheme.textDark,
+                      ),
                     ),
                     const Divider(height: 20),
-                    _buildSummaryRow('Tagihan Internet ${widget.bill.month}', _formatRupiah(widget.bill.amount)),
+                    _buildSummaryRow(
+                      'Tagihan Internet ${widget.bill.month}',
+                      _formatRupiah(widget.bill.amount),
+                    ),
                     _buildSummaryRow('Biaya Admin', _formatRupiah(_adminFee)),
                     const Divider(height: 20),
                     Row(
@@ -223,7 +290,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
                       children: [
                         const Text(
                           'Total Pembayaran',
-                          style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.textDark, fontSize: 15),
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.textDark,
+                            fontSize: 15,
+                          ),
                         ),
                         Text(
                           _formatRupiah(totalPayment),
@@ -244,7 +315,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
             // Payment Methods Section
             const Text(
               'Pilih Metode Pembayaran',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppTheme.textDark),
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: AppTheme.textDark,
+              ),
             ),
             const SizedBox(height: 12),
 
@@ -255,13 +330,18 @@ class _PaymentScreenState extends State<PaymentScreen> {
               'BRI Virtual Account',
             ]),
             const SizedBox(height: 16),
-            
+
             _buildPaymentMethodSection('E-Wallet & Mobile Payment', [
               'GoPay E-Wallet',
               'OVO E-Wallet',
               'Dana E-Wallet',
               'LinkAja E-Wallet',
             ]),
+            const SizedBox(height: 24),
+
+            // --- Instruction Card (Shows up when method selected) ---
+            if (_selectedMethod != null) _buildInstructionCard(),
+
             const SizedBox(height: 32),
 
             CustomButton(
@@ -280,21 +360,38 @@ class _PaymentScreenState extends State<PaymentScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(color: AppTheme.textLight, fontSize: 13)),
-          Text(value, style: const TextStyle(color: AppTheme.textDark, fontSize: 13, fontWeight: FontWeight.w600)),
+          Text(
+            label,
+            style: const TextStyle(color: AppTheme.textLight, fontSize: 13),
+          ),
+          Text(
+            value,
+            style: const TextStyle(
+              color: AppTheme.textDark,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildReceiptRow(String label, String value, {bool isSuccessVal = false}) {
+  Widget _buildReceiptRow(
+    String label,
+    String value, {
+    bool isSuccessVal = false,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(color: AppTheme.textLight, fontSize: 12)),
+          Text(
+            label,
+            style: const TextStyle(color: AppTheme.textLight, fontSize: 12),
+          ),
           Flexible(
             child: Text(
               value,
@@ -311,6 +408,113 @@ class _PaymentScreenState extends State<PaymentScreen> {
     );
   }
 
+  Widget _buildInstructionCard() {
+    final details = _methodDetails[_selectedMethod];
+    if (details == null) return const SizedBox.shrink();
+
+    return Card(
+      elevation: 0,
+      color: AppTheme.primaryLight.withValues(alpha: 0.3),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: AppTheme.primary, width: 0.5),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.info_outline,
+                  size: 18,
+                  color: AppTheme.primary,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'Instruksi Pembayaran (${details['type']})',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.primary,
+                  ),
+                ),
+              ],
+            ),
+            const Divider(height: 24),
+            const Text(
+              'Silakan transfer sesuai nominal ke nomor berikut:',
+              style: TextStyle(fontSize: 12, color: AppTheme.textDark),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          details['number']!,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1,
+                            color: AppTheme.textDark,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'a.n. ${details['holder']}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppTheme.textLight,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(
+                      Icons.copy,
+                      color: AppTheme.primary,
+                      size: 20,
+                    ),
+                    onPressed: () {
+                      Clipboard.setData(
+                        ClipboardData(text: details['number']!),
+                      );
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Nomor berhasil disalin!'),
+                          duration: Duration(seconds: 1),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              '*Setelah transfer, tekan tombol "Bayar Sekarang" di bawah untuk konfirmasi.',
+              style: TextStyle(
+                fontSize: 11,
+                fontStyle: FontStyle.italic,
+                color: AppTheme.textLight,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildPaymentMethodSection(String title, List<String> methods) {
     return Card(
       child: Padding(
@@ -322,7 +526,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
               padding: const EdgeInsets.only(left: 8.0, bottom: 8.0),
               child: Text(
                 title,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppTheme.textLight),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textLight,
+                ),
               ),
             ),
             ...methods.map((method) {
@@ -330,10 +538,15 @@ class _PaymentScreenState extends State<PaymentScreen> {
               return ListTile(
                 title: Text(
                   method,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
                 leading: Icon(
-                  isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
+                  isSelected
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_off,
                   color: isSelected ? AppTheme.primary : AppTheme.textLight,
                 ),
                 onTap: () {

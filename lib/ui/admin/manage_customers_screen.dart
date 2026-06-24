@@ -15,87 +15,193 @@ class ManageCustomersScreen extends StatefulWidget {
 }
 
 class _ManageCustomersScreenState extends State<ManageCustomersScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = "";
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final adminProvider = Provider.of<AdminProvider>(context);
-    final customers = adminProvider.customers;
+
+    // Filter customers based on search query
+    final filteredCustomers = adminProvider.customers.where((customer) {
+      final query = _searchQuery.toLowerCase();
+      return customer.name.toLowerCase().contains(query) ||
+          (customer.customerNumber?.toLowerCase().contains(query) ?? false);
+    }).toList();
 
     return Scaffold(
       backgroundColor: AppTheme.background,
-      appBar: AppBar(
-        title: const Text('Kelola Pelanggan'),
-        elevation: 0,
-      ),
-      body: customers.isEmpty
-          ? const Center(
-              child: Text(
-                'Belum ada pelanggan terdaftar.',
-                style: TextStyle(color: AppTheme.textLight),
+      appBar: AppBar(title: const Text('Kelola Pelanggan'), elevation: 0),
+      body: Column(
+        children: [
+          // Search Bar
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: TextField(
+              controller: _searchController,
+              onChanged: (value) {
+                setState(() {
+                  _searchQuery = value;
+                });
+              },
+              decoration: InputDecoration(
+                hintText: 'Cari nama atau no. pelanggan...',
+                prefixIcon: const Icon(Icons.search, color: AppTheme.primary),
+                suffixIcon: _searchQuery.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear, size: 20),
+                        onPressed: () {
+                          setState(() {
+                            _searchController.clear();
+                            _searchQuery = "";
+                          });
+                        },
+                      )
+                    : null,
+                filled: true,
+                fillColor: Colors.white,
+                contentPadding: const EdgeInsets.symmetric(
+                  vertical: 0,
+                  horizontal: 16,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(15),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(15),
+                  borderSide: BorderSide.none,
+                ),
               ),
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.all(16.0),
-              itemCount: customers.length,
-              itemBuilder: (context, index) {
-                final customer = customers[index];
-                
-                // Find package name
-                final PackageModel? package = adminProvider.packages.cast<PackageModel?>().firstWhere(
-                  (p) => p?.id == customer.packageId,
-                  orElse: () => null,
-                );
+            ),
+          ),
 
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
+          Expanded(
+            child: filteredCustomers.isEmpty
+                ? Center(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              customer.name,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: AppTheme.textDark,
-                              ),
-                            ),
-                            Row(
-                              children: [
-                                IconButton(
-                                  icon: const Icon(Icons.edit_outlined, color: AppTheme.info),
-                                  onPressed: () => _showCustomerForm(customer: customer),
-                                  constraints: const BoxConstraints(),
-                                  padding: EdgeInsets.zero,
-                                ),
-                                const SizedBox(width: 14),
-                                IconButton(
-                                  icon: const Icon(Icons.delete_outline, color: AppTheme.primary),
-                                  onPressed: () => _confirmDelete(customer.id!, customer.name),
-                                  constraints: const BoxConstraints(),
-                                  padding: EdgeInsets.zero,
-                                ),
-                              ],
-                            ),
-                          ],
+                        Icon(
+                          _searchQuery.isEmpty
+                              ? Icons.people_outline
+                              : Icons.search_off,
+                          size: 64,
+                          color: AppTheme.textLight.withValues(alpha: 0.5),
                         ),
-                        const Divider(height: 20),
-                        _buildInfoRow(Icons.pin, 'No. Pelanggan', customer.customerNumber ?? '-'),
-                        _buildInfoRow(Icons.wifi, 'Paket Aktif', package?.name ?? 'Tidak Ada Paket'),
-                        _buildInfoRow(Icons.phone_iphone, 'No. HP', customer.phone),
-                        _buildInfoRow(Icons.home_outlined, 'Alamat', customer.address),
+                        const SizedBox(height: 16),
+                        Text(
+                          _searchQuery.isEmpty
+                              ? 'Belum ada pelanggan terdaftar.'
+                              : 'Pelanggan tidak ditemukan.',
+                          style: const TextStyle(color: AppTheme.textLight),
+                        ),
                       ],
                     ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.all(16.0),
+                    itemCount: filteredCustomers.length,
+                    itemBuilder: (context, index) {
+                      final customer = filteredCustomers[index];
+
+                      // Find package name
+                      final PackageModel? package = adminProvider.packages
+                          .cast<PackageModel?>()
+                          .firstWhere(
+                            (p) => p?.id == customer.packageId,
+                            orElse: () => null,
+                          );
+
+                      return Card(
+                        margin: const EdgeInsets.only(bottom: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(16.0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    customer.name,
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppTheme.textDark,
+                                    ),
+                                  ),
+                                  Row(
+                                    children: [
+                                      IconButton(
+                                        icon: const Icon(
+                                          Icons.edit_outlined,
+                                          color: AppTheme.info,
+                                        ),
+                                        onPressed: () => _showCustomerForm(
+                                          customer: customer,
+                                        ),
+                                        constraints: const BoxConstraints(),
+                                        padding: EdgeInsets.zero,
+                                      ),
+                                      const SizedBox(width: 14),
+                                      IconButton(
+                                        icon: const Icon(
+                                          Icons.delete_outline,
+                                          color: AppTheme.primary,
+                                        ),
+                                        onPressed: () => _confirmDelete(
+                                          customer.id!,
+                                          customer.name,
+                                        ),
+                                        constraints: const BoxConstraints(),
+                                        padding: EdgeInsets.zero,
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                              const Divider(height: 20),
+                              _buildInfoRow(
+                                Icons.pin,
+                                'No. Pelanggan',
+                                customer.customerNumber ?? '-',
+                              ),
+                              _buildInfoRow(
+                                Icons.wifi,
+                                'Paket Aktif',
+                                package?.name ?? 'Tidak Ada Paket',
+                              ),
+                              _buildInfoRow(
+                                Icons.phone_iphone,
+                                'No. HP',
+                                customer.phone,
+                              ),
+                              _buildInfoRow(
+                                Icons.home_outlined,
+                                'Alamat',
+                                customer.address,
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
                   ),
-                );
-              },
-            ),
+          ),
+        ],
+      ),
+
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showCustomerForm(),
         backgroundColor: AppTheme.primary,
@@ -123,10 +229,7 @@ class _ManageCustomersScreenState extends State<ManageCustomersScreen> {
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppTheme.textDark,
-              ),
+              style: const TextStyle(fontSize: 12, color: AppTheme.textDark),
             ),
           ),
         ],
@@ -137,13 +240,19 @@ class _ManageCustomersScreenState extends State<ManageCustomersScreen> {
   void _showCustomerForm({UserModel? customer}) {
     final bool isEdit = customer != null;
     final formKey = GlobalKey<FormState>();
-    
+
     final nameController = TextEditingController(text: customer?.name ?? '');
-    final usernameController = TextEditingController(text: customer?.username ?? '');
-    final passwordController = TextEditingController(text: customer?.password ?? '');
+    final usernameController = TextEditingController(
+      text: customer?.username ?? '',
+    );
+    final passwordController = TextEditingController(
+      text: customer?.password ?? '',
+    );
     final phoneController = TextEditingController(text: customer?.phone ?? '');
-    final addressController = TextEditingController(text: customer?.address ?? '');
-    
+    final addressController = TextEditingController(
+      text: customer?.address ?? '',
+    );
+
     int? selectedPackageId = customer?.packageId;
 
     showModalBottomSheet(
@@ -172,7 +281,9 @@ class _ManageCustomersScreenState extends State<ManageCustomersScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isEdit ? 'Edit Data Pelanggan' : 'Tambah Pelanggan Baru',
+                        isEdit
+                            ? 'Edit Data Pelanggan'
+                            : 'Tambah Pelanggan Baru',
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -180,23 +291,25 @@ class _ManageCustomersScreenState extends State<ManageCustomersScreen> {
                         ),
                       ),
                       const SizedBox(height: 20),
-                      
+
                       CustomTextField(
                         controller: nameController,
                         label: 'Nama Lengkap',
                         hint: 'Nama pelanggan',
                         prefixIcon: Icons.badge_outlined,
-                        validator: (value) => value!.isEmpty ? 'Nama wajib diisi' : null,
+                        validator: (value) =>
+                            value!.isEmpty ? 'Nama wajib diisi' : null,
                       ),
                       const SizedBox(height: 16),
-                      
+
                       if (!isEdit) ...[
                         CustomTextField(
                           controller: usernameController,
                           label: 'Username',
                           hint: 'Username untuk login',
                           prefixIcon: Icons.person_outline,
-                          validator: (value) => value!.isEmpty ? 'Username wajib diisi' : null,
+                          validator: (value) =>
+                              value!.isEmpty ? 'Username wajib diisi' : null,
                         ),
                         const SizedBox(height: 16),
                         CustomTextField(
@@ -204,31 +317,35 @@ class _ManageCustomersScreenState extends State<ManageCustomersScreen> {
                           label: 'Password',
                           hint: 'Password minimal 6 karakter',
                           prefixIcon: Icons.lock_outline,
-                          validator: (value) => value!.length < 6 ? 'Password minimal 6 karakter' : null,
+                          validator: (value) => value!.length < 6
+                              ? 'Password minimal 6 karakter'
+                              : null,
                         ),
                         const SizedBox(height: 16),
                       ],
-                      
+
                       CustomTextField(
                         controller: phoneController,
                         label: 'Nomor HP',
                         hint: 'Nomor telepon aktif',
                         prefixIcon: Icons.phone,
                         keyboardType: TextInputType.phone,
-                        validator: (value) => value!.isEmpty ? 'Nomor telepon wajib diisi' : null,
+                        validator: (value) =>
+                            value!.isEmpty ? 'Nomor telepon wajib diisi' : null,
                       ),
                       const SizedBox(height: 16),
-                      
+
                       CustomTextField(
                         controller: addressController,
                         label: 'Alamat',
                         hint: 'Alamat lengkap rumah',
                         prefixIcon: Icons.home_outlined,
                         maxLines: 2,
-                        validator: (value) => value!.isEmpty ? 'Alamat wajib diisi' : null,
+                        validator: (value) =>
+                            value!.isEmpty ? 'Alamat wajib diisi' : null,
                       ),
                       const SizedBox(height: 16),
-                      
+
                       // Package Dropdown selection
                       const Text(
                         'Pilih Paket Internet',
@@ -242,7 +359,10 @@ class _ManageCustomersScreenState extends State<ManageCustomersScreen> {
                       DropdownButtonFormField<int>(
                         initialValue: selectedPackageId,
                         decoration: InputDecoration(
-                          prefixIcon: const Icon(Icons.wifi, color: AppTheme.textLight),
+                          prefixIcon: const Icon(
+                            Icons.wifi,
+                            color: AppTheme.textLight,
+                          ),
                           filled: true,
                           fillColor: Colors.white,
                           border: OutlineInputBorder(
@@ -263,12 +383,12 @@ class _ManageCustomersScreenState extends State<ManageCustomersScreen> {
                         },
                       ),
                       const SizedBox(height: 30),
-                      
+
                       CustomButton(
                         text: isEdit ? 'Simpan Perubahan' : 'Tambah Pelanggan',
                         onPressed: () async {
                           if (!formKey.currentState!.validate()) return;
-                          
+
                           bool success;
                           if (isEdit) {
                             final updatedUser = customer.copyWith(
@@ -277,7 +397,9 @@ class _ManageCustomersScreenState extends State<ManageCustomersScreen> {
                               address: addressController.text.trim(),
                               packageId: selectedPackageId,
                             );
-                            success = await adminProvider.editCustomer(updatedUser);
+                            success = await adminProvider.editCustomer(
+                              updatedUser,
+                            );
                           } else {
                             success = await adminProvider.addCustomer(
                               username: usernameController.text.trim(),
@@ -293,18 +415,22 @@ class _ManageCustomersScreenState extends State<ManageCustomersScreen> {
                             Navigator.pop(context);
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text(isEdit
-                                    ? 'Data pelanggan berhasil diperbarui'
-                                    : 'Pelanggan baru berhasil ditambahkan'),
+                                content: Text(
+                                  isEdit
+                                      ? 'Data pelanggan berhasil diperbarui'
+                                      : 'Pelanggan baru berhasil ditambahkan',
+                                ),
                                 backgroundColor: AppTheme.success,
                               ),
                             );
                           } else if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text(isEdit
-                                    ? 'Gagal memperbarui data pelanggan'
-                                    : 'Gagal menambahkan pelanggan. Username mungkin sudah terpakai.'),
+                                content: Text(
+                                  isEdit
+                                      ? 'Gagal memperbarui data pelanggan'
+                                      : 'Gagal menambahkan pelanggan. Username mungkin sudah terpakai.',
+                                ),
                                 backgroundColor: AppTheme.primaryDark,
                               ),
                             );
@@ -329,7 +455,9 @@ class _ManageCustomersScreenState extends State<ManageCustomersScreen> {
       builder: (context) {
         return AlertDialog(
           title: const Text('Hapus Pelanggan'),
-          content: Text('Apakah Anda yakin ingin menghapus pelanggan "$name"? Semua data tagihan dan pengaduan pelanggan ini juga akan terhapus.'),
+          content: Text(
+            'Apakah Anda yakin ingin menghapus pelanggan "$name"? Semua data tagihan dan pengaduan pelanggan ini juga akan terhapus.',
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
@@ -338,7 +466,10 @@ class _ManageCustomersScreenState extends State<ManageCustomersScreen> {
             TextButton(
               onPressed: () async {
                 Navigator.pop(context);
-                final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+                final adminProvider = Provider.of<AdminProvider>(
+                  context,
+                  listen: false,
+                );
                 final success = await adminProvider.deleteCustomer(id);
                 if (success && context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -349,7 +480,13 @@ class _ManageCustomersScreenState extends State<ManageCustomersScreen> {
                   );
                 }
               },
-              child: const Text('Hapus', style: TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold)),
+              child: const Text(
+                'Hapus',
+                style: TextStyle(
+                  color: AppTheme.primary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ],
         );
