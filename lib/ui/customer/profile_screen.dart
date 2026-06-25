@@ -18,7 +18,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _showEditProfileSheet(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final user = authProvider.currentUser!;
-    
+
     final formKey = GlobalKey<FormState>();
     final nameController = TextEditingController(text: user.name);
     final phoneController = TextEditingController(text: user.phone);
@@ -54,36 +54,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  
+
                   CustomTextField(
                     controller: nameController,
                     label: 'Nama Lengkap',
                     hint: 'Nama lengkap Anda',
                     prefixIcon: Icons.badge_outlined,
-                    validator: (val) => val!.isEmpty ? 'Nama tidak boleh kosong' : null,
+                    validator: (val) =>
+                        val!.isEmpty ? 'Nama tidak boleh kosong' : null,
                   ),
                   const SizedBox(height: 16),
-                  
+
                   CustomTextField(
                     controller: phoneController,
                     label: 'Nomor HP',
                     hint: 'Contoh: 0812xxxxxxxx',
                     prefixIcon: Icons.phone_iphone,
                     keyboardType: TextInputType.phone,
-                    validator: (val) => val!.isEmpty ? 'Nomor telepon tidak boleh kosong' : null,
+                    validator: (val) => val!.isEmpty
+                        ? 'Nomor telepon tidak boleh kosong'
+                        : null,
                   ),
                   const SizedBox(height: 16),
-                  
+
                   CustomTextField(
                     controller: addressController,
                     label: 'Alamat Pemasangan',
                     hint: 'Alamat lengkap rumah Anda',
                     prefixIcon: Icons.home_outlined,
                     maxLines: 2,
-                    validator: (val) => val!.isEmpty ? 'Alamat tidak boleh kosong' : null,
+                    validator: (val) =>
+                        val!.isEmpty ? 'Alamat tidak boleh kosong' : null,
                   ),
                   const SizedBox(height: 30),
-                  
+
                   CustomButton(
                     text: 'Simpan Perubahan',
                     onPressed: () async {
@@ -95,7 +99,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         address: addressController.text.trim(),
                       );
 
-                      final success = await authProvider.updateProfile(updatedUser);
+                      final success = await authProvider.updateProfile(
+                        updatedUser,
+                      );
 
                       if (success && context.mounted) {
                         Navigator.pop(context);
@@ -127,10 +133,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     return Scaffold(
       backgroundColor: AppTheme.background,
-      appBar: AppBar(
-        title: const Text('Profil Pengguna'),
-        elevation: 0,
-      ),
+      appBar: AppBar(title: const Text('Profil Pengguna'), elevation: 0),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24.0),
         child: Column(
@@ -196,7 +199,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     _buildProfileInfoRow('Username', user.username),
                     _buildProfileInfoRow('Nomor HP', user.phone),
                     _buildProfileInfoRow('Alamat Rumah', user.address),
-                    _buildProfileInfoRow('Paket Internet', package?.name ?? 'Tidak Ada Paket'),
+                    _buildProfileInfoRow(
+                      'Paket Internet',
+                      package?.name ?? 'Tidak Ada Paket',
+                    ),
                   ],
                 ),
               ),
@@ -211,13 +217,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   color: AppTheme.info.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.edit_outlined, color: AppTheme.info, size: 20),
+                child: const Icon(
+                  Icons.edit_outlined,
+                  color: AppTheme.info,
+                  size: 20,
+                ),
               ),
               title: const Text(
                 'Edit Profil Diri',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppTheme.textDark),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textDark,
+                ),
               ),
-              trailing: const Icon(Icons.chevron_right, color: AppTheme.textLight),
+              trailing: const Icon(
+                Icons.chevron_right,
+                color: AppTheme.textLight,
+              ),
               onTap: () => _showEditProfileSheet(context),
             ),
             const Divider(height: 16),
@@ -228,18 +245,58 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   color: AppTheme.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.logout, color: AppTheme.primary, size: 20),
+                child: const Icon(
+                  Icons.logout,
+                  color: AppTheme.primary,
+                  size: 20,
+                ),
               ),
               title: const Text(
                 'Keluar / Log Out',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppTheme.primary),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.primary,
+                ),
               ),
-              trailing: const Icon(Icons.chevron_right, color: AppTheme.textLight),
+              trailing: const Icon(
+                Icons.chevron_right,
+                color: AppTheme.textLight,
+              ),
               onTap: () {
-                authProvider.logout();
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                showDialog(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    title: const Text('Keluar'),
+                    content: const Text(
+                      'Apakah Anda yakin ingin keluar dari akun ini?',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('Batal'),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          authProvider.logout();
+                          Navigator.pushAndRemoveUntil(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const LoginScreen(),
+                            ),
+                            (route) => false,
+                          );
+                        },
+                        child: const Text(
+                          'Keluar',
+                          style: TextStyle(
+                            color: AppTheme.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 );
               },
             ),

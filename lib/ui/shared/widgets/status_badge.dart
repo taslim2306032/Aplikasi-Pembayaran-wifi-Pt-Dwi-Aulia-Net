@@ -17,18 +17,18 @@ class StatusBadge extends StatelessWidget {
       case 'paid':
         backgroundColor = AppTheme.success.withValues(alpha: 0.1);
         textColor = AppTheme.success;
-        label = 'Lunas';
+        label = 'Berhasil';
         icon = Icons.check_circle_outline;
         break;
       case 'unpaid':
         backgroundColor = AppTheme.primary.withValues(alpha: 0.1);
         textColor = AppTheme.primary;
-        label = 'Belum Lunas';
+        label = 'Gagal / Belum Bayar';
         icon = Icons.error_outline;
         break;
       case 'pending':
-        backgroundColor = Colors.grey.withValues(alpha: 0.1);
-        textColor = Colors.grey[700]!;
+        backgroundColor = Colors.orange.withValues(alpha: 0.1);
+        textColor = Colors.orange[800]!;
         label = 'Pending';
         icon = Icons.hourglass_empty;
         break;

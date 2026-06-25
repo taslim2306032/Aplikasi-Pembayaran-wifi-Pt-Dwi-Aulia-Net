@@ -217,12 +217,73 @@ class DatabaseHelper {
     }
   }
 
+  Future<String?> uploadReceipt(int billId, dynamic imageBytes) async {
+    try {
+      final fileName =
+          'receipt_${billId}_${DateTime.now().millisecondsSinceEpoch}.jpg';
+      final path = 'receipts/$fileName';
+
+      // Upload to storage bucket
+      await _client.storage
+          .from('payment_receipts')
+          .uploadBinary(
+            path,
+            imageBytes,
+            fileOptions: const FileOptions(contentType: 'image/jpeg'),
+          );
+
+      // Get Public URL
+      final url = _client.storage.from('payment_receipts').getPublicUrl(path);
+
+      return url;
+    } catch (e) {
+      print('Supabase uploadReceipt error: $e');
+      return null;
+    }
+  }
+
+  Future<int> verifyBill(
+    int billId,
+    bool isApproved, {
+    String? adminNote,
+  }) async {
+    try {
+      final Map<String, dynamic> updates = {
+        'status': isApproved ? 'paid' : 'unpaid',
+        'admin_notes': adminNote,
+      };
+
+      if (!isApproved) {
+        updates['receipt_url'] = null; // Clear receipt if rejected
+      } else {
+        updates['admin_notes'] = null; // Clear notes if approved
+      }
+
+      await _client.from('bills').update(updates).eq('id', billId);
+      return 1;
+    } catch (e) {
+      print('Supabase verifyBill error: $e');
+      return 0;
+    }
+  }
+
   Future<int> deleteBill(int id) async {
     try {
       await _client.from('bills').delete().eq('id', id);
       return 1;
     } catch (e) {
       print('Supabase deleteBill error: $e');
+      return 0;
+    }
+  }
+
+  Future<int> deleteAllBills() async {
+    try {
+      // Deleting with multiple filters to act as a "clear all" or matching all IDs > 0
+      await _client.from('bills').delete().neq('id', -1);
+      return 1;
+    } catch (e) {
+      print('Supabase deleteAllBills error: $e');
       return 0;
     }
   }

@@ -33,6 +33,10 @@ class AdminProvider with ChangeNotifier {
     return _bills.where((bill) => bill.status == 'unpaid').length;
   }
 
+  int get totalPendingVerification {
+    return _bills.where((bill) => bill.status == 'pending').length;
+  }
+
   int get totalPendingComplaints {
     return _complaints.where((c) => c.status != 'resolved').length;
   }
@@ -93,7 +97,8 @@ class AdminProvider with ChangeNotifier {
     required int? packageId,
   }) async {
     try {
-      final customerNumber = '1224${DateTime.now().millisecondsSinceEpoch.toString().substring(5, 13)}';
+      final customerNumber =
+          '1224${DateTime.now().millisecondsSinceEpoch.toString().substring(5, 13)}';
       final newUser = UserModel(
         username: username,
         password: password,
@@ -108,29 +113,47 @@ class AdminProvider with ChangeNotifier {
       final id = await _dbHelper.register(newUser);
       if (id > 0) {
         await fetchCustomers();
-        
+
         // Auto-generate bill if package is selected
         if (packageId != null) {
-          final pkg = _packages.firstWhere((p) => p.id == packageId);
-          final now = DateTime.now();
-          final months = [
-            "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-            "Juli", "Agustus", "September", "Oktober", "November", "Desember"
-          ];
-          final currentMonthStr = "${months[now.month - 1]} ${now.year}";
-          
-          await _dbHelper.insertBill(
-            BillModel(
-              userId: id,
-              month: currentMonthStr,
-              amount: pkg.price,
-              dueDate: '25 ${months[now.month - 1]} ${now.year}',
-              status: 'unpaid',
-            ),
-          );
-          await fetchBills();
+          try {
+            final pkgList = _packages.where((p) => p.id == packageId).toList();
+            if (pkgList.isNotEmpty) {
+              final pkg = pkgList.first;
+              final now = DateTime.now();
+              final months = [
+                "Januari",
+                "Februari",
+                "Maret",
+                "April",
+                "Mei",
+                "Juni",
+                "Juli",
+                "Agustus",
+                "September",
+                "Oktober",
+                "November",
+                "Desember",
+              ];
+              final currentMonthStr = "${months[now.month - 1]} ${now.year}";
+
+              await _dbHelper.insertBill(
+                BillModel(
+                  userId: id,
+                  month: currentMonthStr,
+                  amount: pkg.price,
+                  dueDate: '25 ${months[now.month - 1]} ${now.year}',
+                  status: 'unpaid',
+                ),
+              );
+              await fetchBills();
+            }
+          } catch (billError) {
+            debugPrint("Auto-bill generation error: $billError");
+            // We don't return false because the customer was successfully registered
+          }
         }
-        
+
         notifyListeners();
         return true;
       }
@@ -216,49 +239,87 @@ class AdminProvider with ChangeNotifier {
   }
 
   // --- Bill Management ---
-  Future<bool> generateBillForUser(int userId, String month, double amount, String dueDate) async {
+  Future<bool> generateBillForUser(
+    int userId,
+    String month,
+    double amount,
+    String dueDate,
+  ) async {
+    final newBill = BillModel(
+      userId: userId,
+      month: month,
+      amount: amount,
+      dueDate: dueDate,
+      status: 'unpaid',
+    );
+    final id = await _dbHelper.insertBill(newBill);
+    if (id > 0) {
+      await fetchBills();
+      notifyListeners();
+      return true;
+    }
+    return false;
+  }
+
+  Future<int> generateMassBills(
+    List<int> userIds,
+    String month,
+    String dueDate,
+  ) async {
+    _isLoading = true;
+    notifyListeners();
+
+    int successCount = 0;
     try {
-      final newBill = BillModel(
-        userId: userId,
-        month: month,
-        amount: amount,
-        dueDate: dueDate,
-        status: 'unpaid',
+      for (int userId in userIds) {
+        final user = _customers.firstWhere((u) => u.id == userId);
+        if (user.packageId != null) {
+          final pkg = _packages.firstWhere(
+            (p) => p.id == user.packageId,
+            orElse: () => PackageModel(name: '', speed: 0, price: 0),
+          );
+
+          if (pkg.price > 0) {
+            final newBill = BillModel(
+              userId: userId,
+              month: month,
+              amount: pkg.price,
+              dueDate: dueDate,
+              status: 'unpaid',
+            );
+            await _dbHelper.insertBill(newBill);
+            successCount++;
+          }
+        }
+      }
+      await fetchBills();
+    } catch (e) {
+      debugPrint("Mass bill generation error: $e");
+    }
+
+    _isLoading = false;
+    notifyListeners();
+    return successCount;
+  }
+
+  Future<bool> verifyPayment(
+    int billId,
+    bool isApproved, {
+    String? adminNote,
+  }) async {
+    try {
+      final rows = await _dbHelper.verifyBill(
+        billId,
+        isApproved,
+        adminNote: adminNote,
       );
-      final id = await _dbHelper.insertBill(newBill);
-      if (id > 0) {
+      if (rows > 0) {
         await fetchBills();
         notifyListeners();
         return true;
       }
     } catch (e) {
-      debugPrint("Generate bill error: $e");
-    }
-    return false;
-  }
-
-  Future<bool> markBillAsPaid(int billId, String paymentMethod) async {
-    try {
-      final billList = _bills.where((b) => b.id == billId).toList();
-      if (billList.isNotEmpty) {
-        final now = DateTime.now();
-        final paymentDateStr = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}";
-        
-        final updatedBill = billList.first.copyWith(
-          status: 'paid',
-          paymentDate: paymentDateStr,
-          paymentMethod: paymentMethod,
-        );
-
-        final rows = await _dbHelper.updateBill(updatedBill);
-        if (rows > 0) {
-          await fetchBills();
-          notifyListeners();
-          return true;
-        }
-      }
-    } catch (e) {
-      debugPrint("Mark bill paid error: $e");
+      debugPrint("Verify payment error: $e");
     }
     return false;
   }
@@ -273,6 +334,20 @@ class AdminProvider with ChangeNotifier {
       }
     } catch (e) {
       debugPrint("Delete bill error: $e");
+    }
+    return false;
+  }
+
+  Future<bool> deleteAllBills() async {
+    try {
+      final rows = await _dbHelper.deleteAllBills();
+      if (rows > 0) {
+        await fetchBills();
+        notifyListeners();
+        return true;
+      }
+    } catch (e) {
+      debugPrint("Delete all bills error: $e");
     }
     return false;
   }

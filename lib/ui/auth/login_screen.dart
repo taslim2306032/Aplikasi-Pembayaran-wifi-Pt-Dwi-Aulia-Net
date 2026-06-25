@@ -52,10 +52,10 @@ class _LoginScreenState extends State<LoginScreen> {
         }
       } else {
         // Load customer data
-        await Provider.of<CustomerProvider>(context, listen: false).fetchCustomerData(
-          user.id!,
-          user.packageId,
-        );
+        await Provider.of<CustomerProvider>(
+          context,
+          listen: false,
+        ).fetchCustomerData(user.id!, user.packageId);
         if (mounted) {
           Navigator.pushReplacement(
             context,
@@ -69,7 +69,9 @@ class _LoginScreenState extends State<LoginScreen> {
           content: const Text('Username atau password salah!'),
           backgroundColor: AppTheme.primaryDark,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       );
     }
@@ -100,7 +102,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       color: AppTheme.primary.withValues(alpha: 0.15),
                       blurRadius: 15,
                       offset: const Offset(0, 5),
-                    )
+                    ),
                   ],
                 ),
                 child: const Center(
@@ -116,23 +118,20 @@ class _LoginScreenState extends State<LoginScreen> {
               Text(
                 'Dwi_Aulia.Net',
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontSize: 28,
-                      color: AppTheme.primary,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.5,
-                    ),
+                  fontSize: 28,
+                  color: AppTheme.primary,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
+                ),
               ),
               const SizedBox(height: 8),
               const Text(
                 'Kelola dan bayar tagihan internet Dwi Aulia Net Anda dengan mudah.',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppTheme.textLight,
-                  fontSize: 14,
-                ),
+                style: TextStyle(color: AppTheme.textLight, fontSize: 14),
               ),
               const SizedBox(height: 40),
-              
+
               // Login Form
               Form(
                 key: _formKey,
@@ -159,7 +158,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       isPassword: _obscurePassword,
                       suffixIcon: IconButton(
                         icon: Icon(
-                          _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                          _obscurePassword
+                              ? Icons.visibility_off
+                              : Icons.visibility,
                           color: AppTheme.textLight,
                         ),
                         onPressed: () {
@@ -176,7 +177,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       },
                     ),
                     const SizedBox(height: 32),
-                    
+
                     CustomButton(
                       text: 'Masuk Ke Akun',
                       isLoading: authProvider.isLoading,
@@ -185,9 +186,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   ],
                 ),
               ),
-              
+
               const SizedBox(height: 32),
-              
+
               // Direct Link to Register
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -200,7 +201,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     onTap: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (_) => const RegisterScreen()),
+                        MaterialPageRoute(
+                          builder: (_) => const RegisterScreen(),
+                        ),
                       );
                     },
                     child: const Text(
@@ -215,7 +218,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ],
               ),
               const SizedBox(height: 20),
-              
+
               // Demo accounts Info Card
               Card(
                 margin: const EdgeInsets.only(top: 24),
@@ -232,10 +235,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     children: [
                       Row(
                         children: const [
-                          Icon(Icons.info_outline, size: 18, color: AppTheme.primary),
+                          Icon(
+                            Icons.help_outline,
+                            size: 18,
+                            color: AppTheme.primary,
+                          ),
                           SizedBox(width: 8),
                           Text(
-                            'Akun Demo (Uji Coba)',
+                            'Butuh Bantuan Login?',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
@@ -246,7 +253,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 8),
                       const Text(
-                        '• Admin: admin / admin123\n• Pelanggan: budi / budi123 (atau ani / ani123)',
+                        'Jika lupa password atau ada kendala, hubungi Admin via WhatsApp di 0812-xxxx-xxxx atau kunjungi kantor DwiAulia.Net.',
                         style: TextStyle(
                           fontSize: 12,
                           color: AppTheme.textLight,

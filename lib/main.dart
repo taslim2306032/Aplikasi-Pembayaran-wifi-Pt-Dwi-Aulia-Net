@@ -7,6 +7,7 @@ import 'providers/admin_provider.dart';
 import 'providers/customer_provider.dart';
 import 'ui/shared/theme.dart';
 import 'ui/auth/login_screen.dart';
+import 'ui/splash/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -53,7 +54,7 @@ class MyApp extends StatelessWidget {
       title: 'Dwi_Aulia.Net',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const LoginScreen(),
+      home: const SplashScreen(),
     );
   }
 }

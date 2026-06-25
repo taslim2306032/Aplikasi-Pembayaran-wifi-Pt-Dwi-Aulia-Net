@@ -4,9 +4,11 @@ class BillModel {
   final String month;
   final double amount;
   final String dueDate;
-  final String status; // 'unpaid' or 'paid'
+  final String status; // 'unpaid', 'pending', or 'paid'
   final String? paymentDate;
   final String? paymentMethod;
+  final String? receiptUrl; // URL for the payment proof image
+  final String? adminNotes; // Notes from admin (e.g., rejection reason)
 
   BillModel({
     this.id,
@@ -17,6 +19,8 @@ class BillModel {
     required this.status,
     this.paymentDate,
     this.paymentMethod,
+    this.receiptUrl,
+    this.adminNotes,
   });
 
   Map<String, dynamic> toMap() {
@@ -29,6 +33,8 @@ class BillModel {
       'status': status,
       'payment_date': paymentDate,
       'payment_method': paymentMethod,
+      'receipt_url': receiptUrl,
+      'admin_notes': adminNotes,
     };
   }
 
@@ -37,11 +43,15 @@ class BillModel {
       id: map['id'],
       userId: map['user_id'],
       month: map['month'],
-      amount: map['amount'] is int ? (map['amount'] as int).toDouble() : map['amount'],
+      amount: map['amount'] is int
+          ? (map['amount'] as int).toDouble()
+          : map['amount'],
       dueDate: map['due_date'],
       status: map['status'],
       paymentDate: map['payment_date'],
       paymentMethod: map['payment_method'],
+      receiptUrl: map['receipt_url'],
+      adminNotes: map['admin_notes'],
     );
   }
 
@@ -54,6 +64,8 @@ class BillModel {
     String? status,
     String? paymentDate,
     String? paymentMethod,
+    String? receiptUrl,
+    String? adminNotes,
   }) {
     return BillModel(
       id: id ?? this.id,
@@ -64,6 +76,8 @@ class BillModel {
       status: status ?? this.status,
       paymentDate: paymentDate ?? this.paymentDate,
       paymentMethod: paymentMethod ?? this.paymentMethod,
+      receiptUrl: receiptUrl ?? this.receiptUrl,
+      adminNotes: adminNotes ?? this.adminNotes,
     );
   }
 }

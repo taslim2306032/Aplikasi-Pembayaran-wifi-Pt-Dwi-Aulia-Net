@@ -11,7 +11,11 @@ class AdminDashboard extends StatelessWidget {
   const AdminDashboard({super.key});
 
   String _formatRupiah(double amount) {
-    final formatter = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+    final formatter = NumberFormat.currency(
+      locale: 'id_ID',
+      symbol: 'Rp ',
+      decimalDigits: 0,
+    );
     return formatter.format(amount);
   }
 
@@ -30,10 +34,37 @@ class AdminDashboard extends StatelessWidget {
             icon: const Icon(Icons.logout, color: AppTheme.primary),
             tooltip: 'Logout',
             onPressed: () {
-              authProvider.logout();
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (_) => const LoginScreen()),
+              showDialog(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: const Text('Logout'),
+                  content: const Text('Apakah Anda yakin ingin keluar?'),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('Batal'),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        authProvider.logout();
+                        Navigator.pushAndRemoveUntil(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const LoginScreen(),
+                          ),
+                          (route) => false,
+                        );
+                      },
+                      child: const Text(
+                        'Keluar',
+                        style: TextStyle(
+                          color: AppTheme.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               );
             },
           ),
@@ -59,7 +90,7 @@ class AdminDashboard extends StatelessWidget {
                       color: Colors.black.withValues(alpha: 0.15),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
-                    )
+                    ),
                   ],
                 ),
                 child: Column(
@@ -83,7 +114,10 @@ class AdminDashboard extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: AppTheme.primary.withValues(alpha: 0.8),
                         borderRadius: BorderRadius.circular(8),
@@ -135,20 +169,21 @@ class AdminDashboard extends StatelessWidget {
                   ),
                   _buildStatCard(
                     context,
-                    title: 'Tagihan Tertunda',
+                    title: 'Butuh Validasi',
+                    value: '${adminProvider.totalPendingVerification} Tagihan',
+                    icon: Icons.fact_check,
+                    iconColor: AppTheme.accent,
+                  ),
+                  _buildStatCard(
+                    context,
+                    title: 'Belum Bayar',
                     value: '${adminProvider.totalPendingBills} Tagihan',
                     icon: Icons.pending_actions,
                     iconColor: AppTheme.primary,
                   ),
-                  _buildStatCard(
-                    context,
-                    title: 'Pengaduan Aktif',
-                    value: '${adminProvider.totalPendingComplaints} Tiket',
-                    icon: Icons.assignment_late,
-                    iconColor: AppTheme.accent,
-                  ),
                 ],
               ),
+
               const SizedBox(height: 24),
 
               // Custom Charts & Performance Meter
@@ -169,30 +204,47 @@ class AdminDashboard extends StatelessWidget {
                       const SizedBox(height: 8),
                       const Text(
                         'Perbandingan tagihan lunas dengan yang belum terbayar.',
-                        style: TextStyle(fontSize: 12, color: AppTheme.textLight),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppTheme.textLight,
+                        ),
                       ),
                       const SizedBox(height: 20),
-                      
+
                       // Progress Bar visualization
                       Builder(
                         builder: (context) {
                           final total = adminProvider.bills.length;
-                          final paidCount = adminProvider.bills.where((b) => b.status == 'paid').length;
-                          final percentage = total > 0 ? (paidCount / total) : 0.0;
-                          final percentageStr = (percentage * 100).toStringAsFixed(1);
-                          
+                          final paidCount = adminProvider.bills
+                              .where((b) => b.status == 'paid')
+                              .length;
+                          final percentage = total > 0
+                              ? (paidCount / total)
+                              : 0.0;
+                          final percentageStr = (percentage * 100)
+                              .toStringAsFixed(1);
+
                           return Column(
                             children: [
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
                                     'Lunas: $paidCount/$total ($percentageStr%)',
-                                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppTheme.success),
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppTheme.success,
+                                    ),
                                   ),
                                   Text(
                                     'Sisa: ${total - paidCount} Tagihan',
-                                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppTheme.primary),
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppTheme.primary,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -202,8 +254,13 @@ class AdminDashboard extends StatelessWidget {
                                 child: LinearProgressIndicator(
                                   value: percentage,
                                   minHeight: 12,
-                                  backgroundColor: AppTheme.primary.withValues(alpha: 0.15),
-                                  valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.success),
+                                  backgroundColor: AppTheme.primary.withValues(
+                                    alpha: 0.15,
+                                  ),
+                                  valueColor:
+                                      const AlwaysStoppedAnimation<Color>(
+                                        AppTheme.success,
+                                      ),
                                 ),
                               ),
                             ],
@@ -244,12 +301,21 @@ class AdminDashboard extends StatelessWidget {
                 ListView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount: adminProvider.complaints.length > 3 ? 3 : adminProvider.complaints.length,
+                  itemCount: adminProvider.complaints.length > 3
+                      ? 3
+                      : adminProvider.complaints.length,
                   itemBuilder: (context, index) {
                     final complaint = adminProvider.complaints[index];
                     final user = adminProvider.customers.firstWhere(
                       (c) => c.id == complaint.userId,
-                      orElse: () => UserModel(username: '', password: '', name: 'Unknown User', phone: '', address: '', role: 'pelanggan'),
+                      orElse: () => UserModel(
+                        username: '',
+                        password: '',
+                        name: 'Unknown User',
+                        phone: '',
+                        address: '',
+                        role: 'pelanggan',
+                      ),
                     );
 
                     return Card(
@@ -257,14 +323,20 @@ class AdminDashboard extends StatelessWidget {
                       child: ListTile(
                         title: Text(
                           complaint.title,
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
                         ),
                         subtitle: Text(
                           'Dari: ${user.name} (${complaint.createdAt})',
                           style: const TextStyle(fontSize: 12),
                         ),
                         trailing: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: complaint.status == 'resolved'
                                 ? AppTheme.success.withValues(alpha: 0.1)
@@ -272,9 +344,13 @@ class AdminDashboard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
-                            complaint.status == 'resolved' ? 'Selesai' : 'Pending',
+                            complaint.status == 'resolved'
+                                ? 'Selesai'
+                                : 'Pending',
                             style: TextStyle(
-                              color: complaint.status == 'resolved' ? AppTheme.success : AppTheme.accent,
+                              color: complaint.status == 'resolved'
+                                  ? AppTheme.success
+                                  : AppTheme.accent,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),

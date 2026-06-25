@@ -11,7 +11,11 @@ class CustomerDashboard extends StatelessWidget {
   const CustomerDashboard({super.key});
 
   String _formatRupiah(double amount) {
-    final formatter = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+    final formatter = NumberFormat.currency(
+      locale: 'id_ID',
+      symbol: 'Rp ',
+      decimalDigits: 0,
+    );
     return formatter.format(amount);
   }
 
@@ -26,7 +30,8 @@ class CustomerDashboard extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppTheme.background,
       body: RefreshIndicator(
-        onRefresh: () => customerProvider.fetchCustomerData(user.id!, user.packageId),
+        onRefresh: () =>
+            customerProvider.fetchCustomerData(user.id!, user.packageId),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           child: Column(
@@ -35,7 +40,12 @@ class CustomerDashboard extends StatelessWidget {
               // 1. Curved Red Header
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.only(left: 24, right: 24, top: 60, bottom: 32),
+                padding: const EdgeInsets.only(
+                  left: 24,
+                  right: 24,
+                  top: 60,
+                  bottom: 32,
+                ),
                 decoration: const BoxDecoration(
                   gradient: AppTheme.primaryGradient,
                   borderRadius: BorderRadius.only(
@@ -95,7 +105,7 @@ class CustomerDashboard extends StatelessWidget {
                             color: Colors.black.withValues(alpha: 0.08),
                             blurRadius: 10,
                             offset: const Offset(0, 4),
-                          )
+                          ),
                         ],
                       ),
                       child: Row(
@@ -106,7 +116,11 @@ class CustomerDashboard extends StatelessWidget {
                               color: AppTheme.primaryLight,
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: const Icon(Icons.wifi, color: AppTheme.primary, size: 28),
+                            child: const Icon(
+                              Icons.wifi,
+                              color: AppTheme.primary,
+                              size: 28,
+                            ),
                           ),
                           const SizedBox(width: 14),
                           Expanded(
@@ -134,7 +148,10 @@ class CustomerDashboard extends StatelessWidget {
                           ),
                           if (package != null)
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
                               decoration: BoxDecoration(
                                 color: AppTheme.success.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(6),
@@ -167,7 +184,7 @@ class CustomerDashboard extends StatelessWidget {
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 12),
-                    
+
                     if (unpaidBills.isEmpty)
                       // No Unpaid Bills Card
                       Card(
@@ -183,10 +200,16 @@ class CustomerDashboard extends StatelessWidget {
                               Container(
                                 padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
-                                  color: AppTheme.success.withValues(alpha: 0.1),
+                                  color: AppTheme.success.withValues(
+                                    alpha: 0.1,
+                                  ),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(Icons.check, color: AppTheme.success, size: 30),
+                                child: const Icon(
+                                  Icons.check,
+                                  color: AppTheme.success,
+                                  size: 30,
+                                ),
                               ),
                               const SizedBox(width: 16),
                               Expanded(
@@ -231,7 +254,8 @@ class CustomerDashboard extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       bill.month,
@@ -246,10 +270,12 @@ class CustomerDashboard extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 12),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         const Text(
                                           'TOTAL TAGIHAN',
@@ -271,7 +297,8 @@ class CustomerDashboard extends StatelessWidget {
                                       ],
                                     ),
                                     Column(
-                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
                                       children: [
                                         const Text(
                                           'JATUH TEMPO',
@@ -309,7 +336,8 @@ class CustomerDashboard extends StatelessWidget {
                                       Navigator.push(
                                         context,
                                         MaterialPageRoute(
-                                          builder: (_) => PaymentScreen(bill: bill),
+                                          builder: (_) =>
+                                              PaymentScreen(bill: bill),
                                         ),
                                       );
                                     },

@@ -17,8 +17,12 @@ class CustomerProvider with ChangeNotifier {
   PackageModel? get activePackage => _activePackage;
   bool get isLoading => _isLoading;
 
-  List<BillModel> get unpaidBills => _bills.where((b) => b.status == 'unpaid').toList();
-  List<BillModel> get paidBills => _bills.where((b) => b.status == 'paid').toList();
+  List<BillModel> get unpaidBills =>
+      _bills.where((b) => b.status == 'unpaid').toList();
+  List<BillModel> get pendingBills =>
+      _bills.where((b) => b.status == 'pending').toList();
+  List<BillModel> get paidBills =>
+      _bills.where((b) => b.status == 'paid').toList();
 
   Future<void> fetchCustomerData(int userId, int? packageId) async {
     _isLoading = true;
@@ -45,20 +49,33 @@ class CustomerProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> payBill(int billId, String paymentMethod) async {
+  Future<bool> payWithReceipt(
+    int billId,
+    String paymentMethod,
+    dynamic imageBytes,
+  ) async {
     _isLoading = true;
     notifyListeners();
 
-    try {
+    // 1. Upload the image to Supabase Storage
+    final String? receiptUrl = await _dbHelper.uploadReceipt(
+      billId,
+      imageBytes,
+    );
+
+    if (receiptUrl != null) {
+      // 2. Update the bill status to 'pending' with receipt URL
       final billIndex = _bills.indexWhere((b) => b.id == billId);
       if (billIndex != -1) {
         final now = DateTime.now();
-        final paymentDateStr = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}";
-        
+        final dateStr =
+            "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}";
+
         final updatedBill = _bills[billIndex].copyWith(
-          status: 'paid',
-          paymentDate: paymentDateStr,
+          status: 'pending',
+          paymentDate: dateStr,
           paymentMethod: paymentMethod,
+          receiptUrl: receiptUrl,
         );
 
         final rows = await _dbHelper.updateBill(updatedBill);
@@ -69,8 +86,6 @@ class CustomerProvider with ChangeNotifier {
           return true;
         }
       }
-    } catch (e) {
-      debugPrint("Pay bill error: $e");
     }
 
     _isLoading = false;
@@ -78,14 +93,19 @@ class CustomerProvider with ChangeNotifier {
     return false;
   }
 
-  Future<bool> submitComplaint(int userId, String title, String description) async {
+  Future<bool> submitComplaint(
+    int userId,
+    String title,
+    String description,
+  ) async {
     _isLoading = true;
     notifyListeners();
 
     try {
       final now = DateTime.now();
-      final dateStr = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}";
-      
+      final dateStr =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}";
+
       final newComplaint = ComplaintModel(
         userId: userId,
         title: title,
