@@ -482,7 +482,7 @@ class _ManageBillsScreenState extends State<ManageBillsScreen>
     }
 
     final adminProvider = Provider.of<AdminProvider>(context, listen: false);
-    final success = await adminProvider.verifyPayment(
+    final _ = await adminProvider.verifyPayment(
       billId,
       isApproved,
       adminNote: reason,

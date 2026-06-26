@@ -1,11 +1,11 @@
 {
-    "name": "dwi_aulia_net",
-    "short_name": "dwi_aulia_net",
+    "name": "Dwi Aulia Net",
+    "short_name": "DwiAuliaNet",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Aplikasi Pembayaran Internet Dwi Aulia Net",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

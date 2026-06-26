@@ -1,14 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
-import '../../providers/auth_provider.dart';
-import '../../providers/customer_provider.dart';
-import '../shared/theme.dart';
-import '../shared/widgets/status_badge.dart';
-import 'payment_screen.dart';
+import 'package:dwi_aulia_net/providers/auth_provider.dart';
+import 'package:dwi_aulia_net/providers/customer_provider.dart';
+import 'package:dwi_aulia_net/providers/notification_provider.dart';
+import 'package:dwi_aulia_net/ui/shared/theme.dart';
+import 'package:dwi_aulia_net/ui/shared/widgets/status_badge.dart';
+import 'package:dwi_aulia_net/ui/shared/widgets/notification_panel.dart';
+import 'package:dwi_aulia_net/ui/customer/payment_screen.dart';
 
-class CustomerDashboard extends StatelessWidget {
+class CustomerDashboard extends StatefulWidget {
   const CustomerDashboard({super.key});
+
+  @override
+  State<CustomerDashboard> createState() => _CustomerDashboardState();
+}
+
+class _CustomerDashboardState extends State<CustomerDashboard> {
+  bool _notifInitialized = false;
+  OverlayEntry? _overlayEntry;
+  bool _isPanelOpen = false;
 
   String _formatRupiah(double amount) {
     final formatter = NumberFormat.currency(
@@ -20,9 +31,85 @@ class CustomerDashboard extends StatelessWidget {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_notifInitialized) {
+      _notifInitialized = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        final notifProvider = Provider.of<NotificationProvider>(
+          context,
+          listen: false,
+        );
+        await notifProvider.initialize();
+        final authProvider = Provider.of<AuthProvider>(context, listen: false);
+        final customerProvider = Provider.of<CustomerProvider>(
+          context,
+          listen: false,
+        );
+        if (authProvider.currentUser != null) {
+          await notifProvider.checkBillNotifications(
+            customerProvider.bills,
+            authProvider.currentUser!.name,
+          );
+        }
+      });
+    }
+  }
+
+  void _toggleNotificationPanel() {
+    if (_isPanelOpen) {
+      _closePanel();
+    } else {
+      _openPanel();
+    }
+  }
+
+  void _openPanel() {
+    final overlay = Overlay.of(context);
+    _overlayEntry = OverlayEntry(
+      builder: (context) => Stack(
+        children: [
+          // Barrier untuk menutup panel saat tap di luar
+          Positioned.fill(
+            child: GestureDetector(
+              onTap: _closePanel,
+              behavior: HitTestBehavior.translucent,
+              child: const SizedBox.expand(),
+            ),
+          ),
+          // Panel notifikasi
+          Positioned(
+            top: 110,
+            right: 16,
+            child: Material(
+              color: Colors.transparent,
+              child: const NotificationPanel(),
+            ),
+          ),
+        ],
+      ),
+    );
+    overlay.insert(_overlayEntry!);
+    setState(() => _isPanelOpen = true);
+  }
+
+  void _closePanel() {
+    _overlayEntry?.remove();
+    _overlayEntry = null;
+    if (mounted) setState(() => _isPanelOpen = false);
+  }
+
+  @override
+  void dispose() {
+    _closePanel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
     final customerProvider = Provider.of<CustomerProvider>(context);
+    final notifProvider = Provider.of<NotificationProvider>(context);
     final user = authProvider.currentUser!;
     final package = customerProvider.activePackage;
     final unpaidBills = customerProvider.unpaidBills;
@@ -80,15 +167,53 @@ class CustomerDashboard extends StatelessWidget {
                             ),
                           ],
                         ),
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.2),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.notifications_outlined,
-                            color: Colors.white,
+                        // Bell icon dengan badge notifikasi
+                        GestureDetector(
+                          onTap: _toggleNotificationPanel,
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: _isPanelOpen
+                                      ? Colors.white.withValues(alpha: 0.4)
+                                      : Colors.white.withValues(alpha: 0.2),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.notifications_outlined,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              if (notifProvider.unreadCount > 0)
+                                Positioned(
+                                  top: -4,
+                                  right: -4,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(4),
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFFFFD600),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    constraints: const BoxConstraints(
+                                      minWidth: 18,
+                                      minHeight: 18,
+                                    ),
+                                    child: Text(
+                                      notifProvider.unreadCount > 9
+                                          ? '9+'
+                                          : '${notifProvider.unreadCount}',
+                                      style: const TextStyle(
+                                        color: Colors.black,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
                       ],

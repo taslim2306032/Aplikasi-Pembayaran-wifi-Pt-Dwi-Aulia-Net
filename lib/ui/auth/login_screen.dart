@@ -9,6 +9,7 @@ import '../shared/widgets/custom_text_field.dart';
 import 'register_screen.dart';
 import '../admin/admin_main_navigation.dart';
 import '../customer/customer_main_navigation.dart';
+import '../shared/widgets/user_guide_button.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -217,15 +218,20 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
 
-              // Demo accounts Info Card
+              // Tombol Panduan Penggunaan
+              const Center(child: UserGuideButton()),
+
+              const SizedBox(height: 16),
+
+              // Info Card Bantuan
               Card(
-                margin: const EdgeInsets.only(top: 24),
+                margin: const EdgeInsets.only(top: 8, bottom: 24),
                 color: Colors.white,
                 surfaceTintColor: Colors.white,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
                   side: const BorderSide(color: AppTheme.border),
                 ),
                 child: Padding(
@@ -236,13 +242,13 @@ class _LoginScreenState extends State<LoginScreen> {
                       Row(
                         children: const [
                           Icon(
-                            Icons.help_outline,
+                            Icons.support_agent_rounded,
                             size: 18,
                             color: AppTheme.primary,
                           ),
                           SizedBox(width: 8),
                           Text(
-                            'Butuh Bantuan Login?',
+                            'Butuh Bantuan?',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
@@ -251,14 +257,19 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Jika lupa password atau ada kendala, hubungi Admin via WhatsApp di 0812-xxxx-xxxx atau kunjungi kantor DwiAulia.Net.',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppTheme.textLight,
-                          height: 1.5,
-                        ),
+                      const SizedBox(height: 10),
+                      _buildContactRow(
+                        Icons.phone_rounded,
+                        'WhatsApp Admin',
+                        '0812-xxxx-xxxx',
+                        const Color(0xFF25D366),
+                      ),
+                      const SizedBox(height: 6),
+                      _buildContactRow(
+                        Icons.location_on_rounded,
+                        'Kantor',
+                        'Kunjungi kantor Dwi Aulia Net',
+                        AppTheme.primary,
                       ),
                     ],
                   ),
@@ -268,6 +279,35 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildContactRow(
+    IconData icon,
+    String label,
+    String value,
+    Color color,
+  ) {
+    return Row(
+      children: [
+        Icon(icon, size: 16, color: color),
+        const SizedBox(width: 8),
+        Text(
+          '$label: ',
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: AppTheme.textDark,
+          ),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: const TextStyle(fontSize: 12, color: AppTheme.textLight),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
     );
   }
 }

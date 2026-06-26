@@ -1,5 +1,5 @@
 name: dwi_aulia_net
-description: "A new Flutter project."
+description: "Aplikasi Pembayaran Internet Dwi Aulia Net"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -43,6 +43,7 @@ dependencies:
   intl: ^0.19.0
   image_picker: ^1.2.2
   url_launcher: ^6.3.1
+  http: ^1.6.0
 
 dev_dependencies:
   flutter_test:

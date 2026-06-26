@@ -5,8 +5,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'providers/auth_provider.dart';
 import 'providers/admin_provider.dart';
 import 'providers/customer_provider.dart';
+import 'providers/notification_provider.dart';
 import 'ui/shared/theme.dart';
-import 'ui/auth/login_screen.dart';
 import 'ui/splash/splash_screen.dart';
 
 void main() async {
@@ -39,6 +39,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => AdminProvider()),
         ChangeNotifierProvider(create: (_) => CustomerProvider()),
+        ChangeNotifierProvider(create: (_) => NotificationProvider()),
       ],
       child: const MyApp(),
     ),

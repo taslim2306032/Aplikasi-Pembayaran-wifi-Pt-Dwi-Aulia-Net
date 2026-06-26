@@ -46,6 +46,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   void _processPayment() async {
     if (_selectedMethod == null) return;
+
     if (_receiptImage == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
