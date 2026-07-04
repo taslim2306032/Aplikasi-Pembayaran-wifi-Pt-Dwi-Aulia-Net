@@ -302,27 +302,28 @@ class _ManageCustomersScreenState extends State<ManageCustomersScreen> {
                       ),
                       const SizedBox(height: 16),
 
-                      if (!isEdit) ...[
-                        CustomTextField(
-                          controller: usernameController,
-                          label: 'Username',
-                          hint: 'Username untuk login',
-                          prefixIcon: Icons.person_outline,
-                          validator: (value) =>
-                              value!.isEmpty ? 'Username wajib diisi' : null,
-                        ),
-                        const SizedBox(height: 16),
-                        CustomTextField(
-                          controller: passwordController,
-                          label: 'Password',
-                          hint: 'Password minimal 6 karakter',
-                          prefixIcon: Icons.lock_outline,
-                          validator: (value) => value!.length < 6
-                              ? 'Password minimal 6 karakter'
-                              : null,
-                        ),
-                        const SizedBox(height: 16),
-                      ],
+                      CustomTextField(
+                        controller: usernameController,
+                        label: 'Username',
+                        hint: 'Username untuk login',
+                        prefixIcon: Icons.person_outline,
+                        // Jika mau username tidak bisa diganti saat edit, bisa uncomment di widget
+                        // tapi karena CustomTextField tidak ada readOnly, kita biarkan bisa diedit atau kita handle.
+                        validator: (value) =>
+                            value!.isEmpty ? 'Username wajib diisi' : null,
+                      ),
+                      const SizedBox(height: 16),
+                      CustomTextField(
+                        controller: passwordController,
+                        label: 'Password',
+                        hint: 'Password minimal 6 karakter',
+                        prefixIcon: Icons.lock_outline,
+                        isPassword: true, // tambahkan hide password
+                        validator: (value) => value!.length < 6
+                            ? 'Password minimal 6 karakter'
+                            : null,
+                      ),
+                      const SizedBox(height: 16),
 
                       CustomTextField(
                         controller: phoneController,
@@ -392,6 +393,8 @@ class _ManageCustomersScreenState extends State<ManageCustomersScreen> {
                           bool success;
                           if (isEdit) {
                             final updatedUser = customer.copyWith(
+                              username: usernameController.text.trim(),
+                              password: passwordController.text,
                               name: nameController.text.trim(),
                               phone: phoneController.text.trim(),
                               address: addressController.text.trim(),

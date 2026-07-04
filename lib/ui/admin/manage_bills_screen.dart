@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../providers/admin_provider.dart';
 import '../../data/models/user_model.dart';
 import '../../data/models/bill_model.dart';
+import '../../services/print_service.dart';
 import '../shared/theme.dart';
 import '../shared/widgets/custom_button.dart';
 import '../shared/widgets/custom_text_field.dart';
@@ -27,7 +28,7 @@ class _ManageBillsScreenState extends State<ManageBillsScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 4, vsync: this);
   }
 
   @override
@@ -70,6 +71,7 @@ class _ManageBillsScreenState extends State<ManageBillsScreen>
 
     final pendingBills = allBills.where((b) => b.status == 'pending').toList();
     final unpaidBills = allBills.where((b) => b.status == 'unpaid').toList();
+    final paidBills = allBills.where((b) => b.status == 'paid').toList();
 
     return Scaffold(
       backgroundColor: AppTheme.background,
@@ -160,6 +162,7 @@ class _ManageBillsScreenState extends State<ManageBillsScreen>
                     ),
                   ),
                   const Tab(text: 'Belum Bayar'),
+                  const Tab(text: 'Sudah Bayar'),
                 ],
               ),
             ],
@@ -178,6 +181,7 @@ class _ManageBillsScreenState extends State<ManageBillsScreen>
               isVerificationTab: true,
             ),
             _buildBillList(unpaidBills, adminProvider),
+            _buildBillList(paidBills, adminProvider),
           ],
         ),
       ),
@@ -304,6 +308,21 @@ class _ManageBillsScreenState extends State<ManageBillsScreen>
                         ),
                         onPressed: () =>
                             _confirmMarkAsPaid(bill.id!, user.name),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                    if (bill.status == 'paid') ...[
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.blue,
+                          side: const BorderSide(color: Colors.blue),
+                        ),
+                        icon: const Icon(Icons.print, size: 16),
+                        label: const Text(
+                          'Print Struk',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                        onPressed: () => PrintService.printBillReceipt(bill, user),
                       ),
                       const SizedBox(width: 8),
                     ],

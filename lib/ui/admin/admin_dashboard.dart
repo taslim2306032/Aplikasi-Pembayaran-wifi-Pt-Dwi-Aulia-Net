@@ -6,9 +6,131 @@ import '../../providers/admin_provider.dart';
 import '../../data/models/user_model.dart';
 import '../shared/theme.dart';
 import '../auth/login_screen.dart';
+import 'manage_payment_methods_screen.dart';
 
 class AdminDashboard extends StatelessWidget {
   const AdminDashboard({super.key});
+
+  void _showEditPasswordSheet(BuildContext context) {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final user = authProvider.currentUser;
+    if (user == null) return;
+
+    final formKey = GlobalKey<FormState>();
+    final oldPasswordController = TextEditingController();
+    final newPasswordController = TextEditingController();
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+            left: 20,
+            right: 20,
+            top: 20,
+          ),
+          child: SingleChildScrollView(
+            child: Form(
+              key: formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Ubah Password Admin',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  TextFormField(
+                    controller: oldPasswordController,
+                    decoration: InputDecoration(
+                      labelText: 'Password Lama',
+                      hintText: 'Masukkan password saat ini',
+                      prefixIcon: const Icon(Icons.lock_outline),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    obscureText: true,
+                    validator: (val) {
+                      if (val == null || val.isEmpty) return 'Password lama wajib diisi';
+                      if (val != user.password) return 'Password lama tidak sesuai';
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: newPasswordController,
+                    decoration: InputDecoration(
+                      labelText: 'Password Baru',
+                      hintText: 'Masukkan password baru',
+                      prefixIcon: const Icon(Icons.lock_outline),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    obscureText: true,
+                    validator: (val) => val!.isEmpty || val.length < 6
+                        ? 'Password minimal 6 karakter'
+                        : null,
+                  ),
+                  const SizedBox(height: 30),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.primary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onPressed: () async {
+                        if (!formKey.currentState!.validate()) return;
+                        final updatedUser = user.copyWith(
+                          password: newPasswordController.text,
+                        );
+                        final success = await authProvider.updateProfile(
+                          updatedUser,
+                        );
+                        if (success && context.mounted) {
+                          Navigator.pop(context);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Password admin berhasil diperbarui!'),
+                              backgroundColor: AppTheme.success,
+                            ),
+                          );
+                        }
+                      },
+                      child: const Text(
+                        'Simpan Password',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   String _formatRupiah(double amount) {
     final formatter = NumberFormat.currency(
@@ -30,6 +152,11 @@ class AdminDashboard extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Admin Dwi_Aulia.Net'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.vpn_key, color: AppTheme.primary),
+            tooltip: 'Ubah Password',
+            onPressed: () => _showEditPasswordSheet(context),
+          ),
           IconButton(
             icon: const Icon(Icons.logout, color: AppTheme.primary),
             tooltip: 'Logout',
@@ -182,6 +309,43 @@ class AdminDashboard extends StatelessWidget {
                     iconColor: AppTheme.primary,
                   ),
                 ],
+              ),
+
+              const SizedBox(height: 24),
+
+              // Quick Actions
+              Text(
+                'Manajemen Sistem',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 14),
+              Card(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: ListTile(
+                  leading: const CircleAvatar(
+                    backgroundColor: AppTheme.background,
+                    child: Icon(Icons.account_balance_wallet, color: AppTheme.primary),
+                  ),
+                  title: const Text(
+                    'Kelola Metode Pembayaran',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                  ),
+                  subtitle: const Text(
+                    'Tambah/edit rekening bank & e-wallet untuk pengguna',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const ManagePaymentMethodsScreen(),
+                      ),
+                    );
+                  },
+                ),
               ),
 
               const SizedBox(height: 24),

@@ -4,6 +4,7 @@ import '../data/models/user_model.dart';
 import '../data/models/package_model.dart';
 import '../data/models/bill_model.dart';
 import '../data/models/complaint_model.dart';
+import '../data/models/payment_method_model.dart';
 
 class AdminProvider with ChangeNotifier {
   final DatabaseHelper _dbHelper = DatabaseHelper.instance;
@@ -12,12 +13,14 @@ class AdminProvider with ChangeNotifier {
   List<PackageModel> _packages = [];
   List<BillModel> _bills = [];
   List<ComplaintModel> _complaints = [];
+  List<PaymentMethodModel> _paymentMethods = [];
   bool _isLoading = false;
 
   List<UserModel> get customers => _customers;
   List<PackageModel> get packages => _packages;
   List<BillModel> get bills => _bills;
   List<ComplaintModel> get complaints => _complaints;
+  List<PaymentMethodModel> get paymentMethods => _paymentMethods;
   bool get isLoading => _isLoading;
 
   // --- Dashboard Getters ---
@@ -50,6 +53,7 @@ class AdminProvider with ChangeNotifier {
     await fetchPackages();
     await fetchBills();
     await fetchComplaints();
+    await fetchPaymentMethods();
 
     _isLoading = false;
     notifyListeners();
@@ -84,6 +88,14 @@ class AdminProvider with ChangeNotifier {
       _complaints = await _dbHelper.getAllComplaints();
     } catch (e) {
       debugPrint("Fetch complaints error: $e");
+    }
+  }
+
+  Future<void> fetchPaymentMethods() async {
+    try {
+      _paymentMethods = await _dbHelper.getPaymentMethods();
+    } catch (e) {
+      debugPrint("Fetch payment methods error: $e");
     }
   }
 
@@ -367,6 +379,96 @@ class AdminProvider with ChangeNotifier {
       }
     } catch (e) {
       debugPrint("Update complaint error: $e");
+    }
+    return false;
+  }
+
+  Future<bool> deleteComplaint(int complaintId) async {
+    try {
+      final rows = await _dbHelper.deleteComplaint(complaintId);
+      if (rows > 0) {
+        await fetchComplaints();
+        notifyListeners();
+        return true;
+      }
+    } catch (e) {
+      debugPrint("Delete complaint error: $e");
+    }
+    return false;
+  }
+
+  Future<int> deleteMultipleComplaints(List<int> complaintIds) async {
+    _isLoading = true;
+    notifyListeners();
+
+    int successCount = 0;
+    try {
+      for (int id in complaintIds) {
+        final rows = await _dbHelper.deleteComplaint(id);
+        if (rows > 0) successCount++;
+      }
+      if (successCount > 0) {
+        await fetchComplaints();
+      }
+    } catch (e) {
+      debugPrint("Delete multiple complaints error: $e");
+    }
+
+    _isLoading = false;
+    notifyListeners();
+    return successCount;
+  }
+
+  // --- Payment Method Management ---
+  Future<bool> addPaymentMethod({
+    required String name,
+    required String category,
+    required String accountNumber,
+    required String accountName,
+  }) async {
+    try {
+      final newMethod = PaymentMethodModel(
+        name: name,
+        category: category,
+        accountNumber: accountNumber,
+        accountName: accountName,
+      );
+      final id = await _dbHelper.insertPaymentMethod(newMethod);
+      if (id > 0) {
+        await fetchPaymentMethods();
+        notifyListeners();
+        return true;
+      }
+    } catch (e) {
+      debugPrint("Add payment method error: $e");
+    }
+    return false;
+  }
+
+  Future<bool> editPaymentMethod(PaymentMethodModel method) async {
+    try {
+      final rows = await _dbHelper.updatePaymentMethod(method);
+      if (rows > 0) {
+        await fetchPaymentMethods();
+        notifyListeners();
+        return true;
+      }
+    } catch (e) {
+      debugPrint("Edit payment method error: $e");
+    }
+    return false;
+  }
+
+  Future<bool> deletePaymentMethod(int methodId) async {
+    try {
+      final rows = await _dbHelper.deletePaymentMethod(methodId);
+      if (rows > 0) {
+        await fetchPaymentMethods();
+        notifyListeners();
+        return true;
+      }
+    } catch (e) {
+      debugPrint("Delete payment method error: $e");
     }
     return false;
   }

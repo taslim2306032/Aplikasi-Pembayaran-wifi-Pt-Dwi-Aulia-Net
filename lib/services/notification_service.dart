@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-// ignore: avoid_web_libraries_in_flutter
-import 'dart:js_interop';
-import 'dart:js_interop_unsafe';
+import 'web_notification_stub.dart' if (dart.library.js_interop) 'web_notification_web.dart' as web_notif;
 
 /// Model untuk satu item notifikasi in-app
 class AppNotification {
@@ -43,29 +41,7 @@ class NotificationService {
   /// Meminta izin browser untuk menampilkan notifikasi
   Future<bool> requestPermission() async {
     if (!kIsWeb) return false;
-    try {
-      final globalThis = globalContext;
-      final notifClass = globalThis['Notification'] as JSObject?;
-      if (notifClass == null) return false;
-
-      final permission = notifClass['permission'] as JSString?;
-      if (permission?.toDart == 'granted') return true;
-
-      // Panggil Notification.requestPermission()
-      final requestFn = notifClass['requestPermission'];
-      if (requestFn == null) return false;
-
-      final result = (requestFn as JSFunction).callAsFunction(notifClass);
-      if (result is JSPromise) {
-        final jsResult = await result.toDart;
-        final permStr = (jsResult as JSString).toDart;
-        return permStr == 'granted';
-      }
-      return false;
-    } catch (e) {
-      debugPrint('NotificationService requestPermission error: $e');
-      return false;
-    }
+    return web_notif.requestWebPermission();
   }
 
   /// Menampilkan browser push notification
@@ -75,24 +51,7 @@ class NotificationService {
     String icon = 'icons/Icon-192.png',
   }) async {
     if (!kIsWeb) return;
-    try {
-      final globalThis = globalContext;
-      final notifClass = globalThis['Notification'] as JSObject?;
-      if (notifClass == null) return;
-
-      final permission = notifClass['permission'] as JSString?;
-      if (permission?.toDart != 'granted') return;
-
-      // new Notification(title, { body, icon })
-      final options = JSObject();
-      options['body'] = body.toJS;
-      options['icon'] = icon.toJS;
-      options['badge'] = icon.toJS;
-
-      (notifClass as JSFunction).callAsConstructor(title.toJS, options);
-    } catch (e) {
-      debugPrint('NotificationService showBrowserNotification error: $e');
-    }
+    web_notif.showWebNotification(title: title, body: body, icon: icon);
   }
 
   // ─── In-App Notification Management ──────────────────────────────────────

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/customer_provider.dart';
 import '../shared/theme.dart';
@@ -103,10 +104,32 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
                         Navigator.pop(context);
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Pengaduan berhasil dikirim! Tim teknis kami akan segera menindaklanjuti.'),
+                            content: Text('Pengaduan berhasil dikirim! Mengarahkan ke WhatsApp Teknisi...'),
                             backgroundColor: AppTheme.success,
                           ),
                         );
+                        
+                        // Nomor WhatsApp teknisi 
+                        const technicianPhone = '081324508868';
+                        
+                        final message = 'Halo Teknisi, saya ingin melaporkan kendala jaringan:\n\n'
+                                        '*Judul*: ${_titleController.text.trim()}\n'
+                                        '*Deskripsi*: ${_descController.text.trim()}';
+                                        
+                        final Uri waUrl = Uri.parse('https://wa.me/$technicianPhone?text=${Uri.encodeComponent(message)}');
+                        
+                        if (await canLaunchUrl(waUrl)) {
+                          await launchUrl(waUrl, mode: LaunchMode.externalApplication);
+                        } else {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Tidak dapat membuka WhatsApp. Pastikan aplikasi telah terinstal.'),
+                                backgroundColor: AppTheme.primary,
+                              ),
+                            );
+                          }
+                        }
                       }
                     },
                   ),

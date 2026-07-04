@@ -3,17 +3,20 @@ import '../data/database_helper.dart';
 import '../data/models/package_model.dart';
 import '../data/models/bill_model.dart';
 import '../data/models/complaint_model.dart';
+import '../data/models/payment_method_model.dart';
 
 class CustomerProvider with ChangeNotifier {
   final DatabaseHelper _dbHelper = DatabaseHelper.instance;
 
   List<BillModel> _bills = [];
   List<ComplaintModel> _complaints = [];
+  List<PaymentMethodModel> _paymentMethods = [];
   PackageModel? _activePackage;
   bool _isLoading = false;
 
   List<BillModel> get bills => _bills;
   List<ComplaintModel> get complaints => _complaints;
+  List<PaymentMethodModel> get paymentMethods => _paymentMethods;
   PackageModel? get activePackage => _activePackage;
   bool get isLoading => _isLoading;
 
@@ -41,6 +44,9 @@ class CustomerProvider with ChangeNotifier {
 
       // 3. Fetch complaints
       _complaints = await _dbHelper.getComplaintsByUserId(userId);
+
+      // 4. Fetch payment methods
+      _paymentMethods = await _dbHelper.getPaymentMethods();
     } catch (e) {
       debugPrint("Fetch customer data error: $e");
     }

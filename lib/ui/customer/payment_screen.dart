@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../providers/customer_provider.dart';
 import '../../data/models/bill_model.dart';
+import '../../data/models/payment_method_model.dart';
 import '../shared/theme.dart';
 import '../shared/widgets/custom_button.dart';
 
@@ -20,7 +21,7 @@ class PaymentScreen extends StatefulWidget {
 }
 
 class _PaymentScreenState extends State<PaymentScreen> {
-  String? _selectedMethod;
+  PaymentMethodModel? _selectedMethod;
   bool _isProcessing = false;
   bool _isSuccess = false;
   XFile? _receiptImage;
@@ -28,21 +29,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
   final ImagePicker _picker = ImagePicker();
 
   final double _adminFee = 2500.0;
-
-  final Map<String, Map<String, String>> _methodDetails = {
-    'BCA Virtual Account': {
-      'number': '887081234567890',
-      'name': 'Dwi Aulia Net',
-      'bank': 'BCA',
-    },
-    'Mandiri Virtual Account': {
-      'number': '896081234567890',
-      'name': 'Dwi Aulia Net',
-      'bank': 'Mandiri',
-    },
-    'DANA': {'number': '081234567890', 'name': 'Dwi Aulia', 'bank': 'DANA'},
-    'GoPay': {'number': '081234567890', 'name': 'Dwi Aulia', 'bank': 'GoPay'},
-  };
 
   void _processPayment() async {
     if (_selectedMethod == null) return;
@@ -71,7 +57,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
       final success = await customerProvider.payWithReceipt(
         widget.bill.id!,
-        _selectedMethod!,
+        _selectedMethod!.name,
         bytes,
       );
 
@@ -195,6 +181,18 @@ class _PaymentScreenState extends State<PaymentScreen> {
       );
     }
 
+    final customerProvider = Provider.of<CustomerProvider>(context);
+    final paymentMethods = customerProvider.paymentMethods;
+    
+    // Group methods by category
+    final Map<String, List<PaymentMethodModel>> groupedMethods = {};
+    for (var method in paymentMethods) {
+      if (!groupedMethods.containsKey(method.category)) {
+        groupedMethods[method.category] = [];
+      }
+      groupedMethods[method.category]!.add(method);
+    }
+
     return Scaffold(
       backgroundColor: AppTheme.background,
       appBar: AppBar(title: const Text('Detail Pembayaran'), elevation: 0),
@@ -264,24 +262,25 @@ class _PaymentScreenState extends State<PaymentScreen> {
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 16),
+                  
+                  if (paymentMethods.isEmpty)
+                    const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(16.0),
+                        child: Text(
+                          'Belum ada metode pembayaran yang tersedia. Hubungi admin.',
+                          style: TextStyle(color: AppTheme.textLight, fontStyle: FontStyle.italic),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
 
-                  _buildPaymentMethodSection(
-                    'Transfer Bank / Virtual Account',
-                    [
-                      'BCA Virtual Account',
-                      'Mandiri Virtual Account',
-                      'BNI Virtual Account',
-                      'BRI Virtual Account',
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  _buildPaymentMethodSection('E-Wallet', [
-                    'DANA',
-                    'GoPay',
-                    'OVO',
-                    'ShopeePay',
-                  ]),
+                  ...groupedMethods.entries.map((entry) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 16.0),
+                      child: _buildPaymentMethodSection(entry.key, entry.value),
+                    );
+                  }),
 
                   const SizedBox(height: 24),
 
@@ -303,7 +302,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
     );
   }
 
-  Widget _buildPaymentMethodSection(String title, List<String> methods) {
+  Widget _buildPaymentMethodSection(String title, List<PaymentMethodModel> methods) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(12.0),
@@ -322,10 +321,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
               ),
             ),
             ...methods.map((method) {
-              final isSelected = _selectedMethod == method;
+              final isSelected = _selectedMethod?.id == method.id;
               return ListTile(
                 title: Text(
-                  method,
+                  method.name,
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
@@ -351,13 +350,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
   }
 
   Widget _buildInstructionCard() {
-    final detail =
-        _methodDetails[_selectedMethod] ??
-        {
-          'number': '887081234567890',
-          'name': 'Dwi Aulia Net',
-          'bank': _selectedMethod!,
-        };
+    final detail = _selectedMethod!;
 
     return Card(
       color: AppTheme.primaryLight,
@@ -379,7 +372,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Instruksi Pembayaran $_selectedMethod',
+                  'Instruksi Pembayaran ${detail.name}',
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     color: AppTheme.primary,
@@ -405,7 +398,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        detail['number']!,
+                        detail.accountNumber,
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -415,7 +408,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                       TextButton(
                         onPressed: () {
                           Clipboard.setData(
-                            ClipboardData(text: detail['number']!),
+                            ClipboardData(text: detail.accountNumber),
                           );
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
@@ -433,7 +426,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                     children: [
                       const Text('Atas Nama:', style: TextStyle(fontSize: 12)),
                       Text(
-                        detail['name']!,
+                        detail.accountName,
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,

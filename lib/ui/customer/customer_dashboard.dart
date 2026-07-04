@@ -517,18 +517,18 @@ class _CustomerDashboardState extends State<CustomerDashboard> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 mainAxisAlignment: MainAxisAlignment.center,
-                                children: const [
-                                  Text(
-                                    'Dapatkan Cashback 10%',
+                                children: [
+                                  const Text(
+                                    'Dapatkan Gratis Langganan 1 Bulan Setelan Langganan',
                                     style: TextStyle(
                                       color: Colors.white,
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  SizedBox(height: 6),
-                                  Text(
-                                    'Bayar tagihan Dwi Aulia Net tepat waktu menggunakan OVO atau LinkAja.',
+                                  const SizedBox(height: 6),
+                                  const Text(
+                                    'Bayar tagihan Dwi Aulia Net tepat waktu',
                                     style: TextStyle(
                                       color: Colors.white70,
                                       fontSize: 11,

@@ -124,6 +124,99 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  void _showEditPasswordSheet(BuildContext context) {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final user = authProvider.currentUser!;
+
+    final formKey = GlobalKey<FormState>();
+    final oldPasswordController = TextEditingController();
+    final newPasswordController = TextEditingController();
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+            left: 20,
+            right: 20,
+            top: 20,
+          ),
+          child: SingleChildScrollView(
+            child: Form(
+              key: formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Ubah Password',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  CustomTextField(
+                    controller: oldPasswordController,
+                    label: 'Password Lama',
+                    hint: 'Masukkan password saat ini',
+                    prefixIcon: Icons.lock_outline,
+                    isPassword: true,
+                    validator: (val) {
+                      if (val == null || val.isEmpty) return 'Password lama wajib diisi';
+                      if (val != user.password) return 'Password lama tidak sesuai';
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  CustomTextField(
+                    controller: newPasswordController,
+                    label: 'Password Baru',
+                    hint: 'Masukkan password baru',
+                    prefixIcon: Icons.lock_outline,
+                    isPassword: true,
+                    validator: (val) => val!.isEmpty || val.length < 6
+                        ? 'Password minimal 6 karakter'
+                        : null,
+                  ),
+                  const SizedBox(height: 30),
+                  CustomButton(
+                    text: 'Simpan Password',
+                    onPressed: () async {
+                      if (!formKey.currentState!.validate()) return;
+                      final updatedUser = user.copyWith(
+                        password: newPasswordController.text,
+                      );
+                      final success = await authProvider.updateProfile(
+                        updatedUser,
+                      );
+                      if (success && context.mounted) {
+                        Navigator.pop(context);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Password berhasil diperbarui!'),
+                            backgroundColor: AppTheme.success,
+                          ),
+                        );
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 20),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
@@ -236,6 +329,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 color: AppTheme.textLight,
               ),
               onTap: () => _showEditProfileSheet(context),
+            ),
+            const Divider(height: 16),
+            ListTile(
+              leading: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppTheme.accent.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.lock_outline,
+                  color: AppTheme.accent,
+                  size: 20,
+                ),
+              ),
+              title: const Text(
+                'Ubah Password',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textDark,
+                ),
+              ),
+              trailing: const Icon(
+                Icons.chevron_right,
+                color: AppTheme.textLight,
+              ),
+              onTap: () => _showEditPasswordSheet(context),
             ),
             const Divider(height: 16),
             ListTile(

@@ -4,6 +4,7 @@ import 'models/user_model.dart';
 import 'models/package_model.dart';
 import 'models/bill_model.dart';
 import 'models/complaint_model.dart';
+import 'models/payment_method_model.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._init();
@@ -355,6 +356,58 @@ class DatabaseHelper {
       return 1;
     } catch (e) {
       print('Supabase deleteComplaint error: $e');
+      return 0;
+    }
+  }
+
+  // --- PAYMENT METHOD OPERATIONS ---
+  Future<List<PaymentMethodModel>> getPaymentMethods() async {
+    try {
+      final response = await _client.from('payment_methods').select();
+      return (response as List)
+          .map((map) => PaymentMethodModel.fromMap(map))
+          .toList();
+    } catch (e) {
+      print('Supabase getPaymentMethods error: $e');
+      return [];
+    }
+  }
+
+  Future<int> insertPaymentMethod(PaymentMethodModel method) async {
+    try {
+      final methodMap = method.toMap();
+      methodMap.remove('id');
+      final response = await _client
+          .from('payment_methods')
+          .insert(methodMap)
+          .select('id')
+          .single();
+      return response['id'] as int;
+    } catch (e) {
+      print('Supabase insertPaymentMethod error: $e');
+      rethrow;
+    }
+  }
+
+  Future<int> updatePaymentMethod(PaymentMethodModel method) async {
+    try {
+      await _client
+          .from('payment_methods')
+          .update(method.toMap())
+          .eq('id', method.id!);
+      return 1;
+    } catch (e) {
+      print('Supabase updatePaymentMethod error: $e');
+      return 0;
+    }
+  }
+
+  Future<int> deletePaymentMethod(int id) async {
+    try {
+      await _client.from('payment_methods').delete().eq('id', id);
+      return 1;
+    } catch (e) {
+      print('Supabase deletePaymentMethod error: $e');
       return 0;
     }
   }
