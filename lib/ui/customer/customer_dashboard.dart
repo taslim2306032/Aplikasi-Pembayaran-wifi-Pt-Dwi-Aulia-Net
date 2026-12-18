@@ -351,7 +351,7 @@ class _CustomerDashboardState extends State<CustomerDashboard> {
                                     ),
                                     SizedBox(height: 4),
                                     Text(
-                                      'Terima kasih telah membayar tagihan Dwi Aulia Net tepat waktu.',
+                                      'Terima kasih telah membayar tagihan WIFA DWIAULIA tepat waktu.',
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: AppTheme.textLight,
@@ -528,7 +528,7 @@ class _CustomerDashboardState extends State<CustomerDashboard> {
                                   ),
                                   const SizedBox(height: 6),
                                   const Text(
-                                    'Bayar tagihan Dwi Aulia Net tepat waktu',
+                                    'Bayar tagihan WIFA DWIAULIA tepat waktu',
                                     style: TextStyle(
                                       color: Colors.white70,
                                       fontSize: 11,

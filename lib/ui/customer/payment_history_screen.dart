@@ -342,7 +342,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Layanan Dwi Aulia Net Broadband',
+                'Layanan WIFA DWIAULIA Broadband',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,

@@ -73,19 +73,19 @@ class _UserGuideSheetState extends State<_UserGuideSheet>
 
   static const List<_GuideStep> _steps = [
     _GuideStep(
-      icon: Icons.app_registration_rounded,
+      icon: Icons.admin_panel_settings_rounded,
       iconColor: Color(0xFF7C4DFF),
       bgColor: Color(0xFFEDE7F6),
-      title: 'Daftar Akun',
+      title: 'Pendaftaran oleh Admin',
       subtitle: 'Langkah 1',
       description:
-          'Pelanggan baru harus mendaftar terlebih dahulu. Tekan tombol '
-          '"Daftar Sekarang" di halaman login, lalu isi data diri lengkap: '
-          'nama, username, password, nomor WhatsApp, dan alamat.',
+          'Pendaftaran akun baru dilakukan oleh Admin WIFA DWIAULIA. '
+          'Silakan hubungi Admin dan siapkan data diri (nama, nomor WhatsApp, dan alamat pemasangan) '
+          'agar akun Anda dapat dibuatkan.',
       tips: [
-        'Username minimal 4 karakter, tanpa spasi',
-        'Password minimal 6 karakter',
-        'Nomor WA aktif agar Admin bisa menghubungi',
+        'Siapkan nomor WhatsApp aktif',
+        'Pastikan alamat pemasangan jelas',
+        'Minta username & password dari Admin',
       ],
     ),
     _GuideStep(
@@ -95,8 +95,8 @@ class _UserGuideSheetState extends State<_UserGuideSheet>
       title: 'Masuk ke Akun',
       subtitle: 'Langkah 2',
       description:
-          'Setelah terdaftar dan disetujui Admin, masukkan username dan '
-          'password yang telah kamu daftarkan, lalu tekan "Masuk Ke Akun".',
+          'Setelah akun dibuatkan Admin, masukkan username dan password yang diberikan, '
+          'lalu tekan "Masuk Ke Akun".',
       tips: [
         'Gunakan username, bukan email',
         'Centang ikon mata untuk melihat password',

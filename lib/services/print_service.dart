@@ -1,117 +1,135 @@
-
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:pdf/pdf.dart';
-import 'package:pdf/widgets.dart' as pw;
-import 'package:printing/printing.dart';
+import 'package:blue_thermal_printer/blue_thermal_printer.dart';
+import 'package:permission_handler/permission_handler.dart';
 import '../data/models/bill_model.dart';
 import '../data/models/user_model.dart';
+import '../ui/shared/theme.dart';
 
 class PrintService {
-  static Future<void> printBillReceipt(BillModel bill, UserModel user) async {
-    final pdf = pw.Document();
+  static final BlueThermalPrinter _bluetooth = BlueThermalPrinter.instance;
 
+  static Future<void> printBillReceipt(BuildContext context, BillModel bill, UserModel user) async {
+    await [
+      Permission.bluetooth,
+      Permission.bluetoothConnect,
+      Permission.bluetoothScan,
+      Permission.location,
+    ].request();
+
+    bool? isConnected = await _bluetooth.isConnected;
+    List<BluetoothDevice> devices = [];
+    try {
+      devices = await _bluetooth.getBondedDevices();
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Gagal mengambil daftar printer: $e')),
+        );
+      }
+      return;
+    }
+
+    if (devices.isEmpty) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Tidak ada printer bluetooth ter-pair.')),
+        );
+      }
+      return;
+    }
+
+    if (isConnected == true) {
+      // Langsung print jika sudah connect
+      _printData(bill, user);
+      return;
+    }
+
+    if (context.mounted) {
+      showDialog(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            title: const Text('Pilih Printer'),
+            content: SizedBox(
+              width: double.maxFinite,
+              child: ListView.builder(
+                shrinkWrap: true,
+                itemCount: devices.length,
+                itemBuilder: (context, index) {
+                  return ListTile(
+                    leading: const Icon(Icons.print),
+                    title: Text(devices[index].name ?? ''),
+                    subtitle: Text(devices[index].address ?? ''),
+                    onTap: () async {
+                      Navigator.pop(context);
+                      await _connectAndPrint(context, devices[index], bill, user);
+                    },
+                  );
+                },
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Batal'),
+              ),
+            ],
+          );
+        },
+      );
+    }
+  }
+
+  static Future<void> _connectAndPrint(
+      BuildContext context, BluetoothDevice device, BillModel bill, UserModel user) async {
+    try {
+      await _bluetooth.connect(device);
+      _printData(bill, user);
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Gagal koneksi ke printer: $e'),
+            backgroundColor: AppTheme.primary,
+          ),
+        );
+      }
+    }
+  }
+
+  static void _printData(BillModel bill, UserModel user) {
     final formatCurrency = NumberFormat.currency(
       locale: 'id_ID',
       symbol: 'Rp ',
       decimalDigits: 0,
     );
 
-    pdf.addPage(
-      pw.Page(
-        pageFormat: PdfPageFormat.roll80,
-        build: (pw.Context context) {
-          return pw.Container(
-            padding: const pw.EdgeInsets.all(10),
-            child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              mainAxisSize: pw.MainAxisSize.min,
-              children: [
-                pw.Center(
-                  child: pw.Text(
-                    'Dwi Aulia Net',
-                    style: pw.TextStyle(
-                      fontSize: 16,
-                      fontWeight: pw.FontWeight.bold,
-                    ),
-                  ),
-                ),
-                pw.SizedBox(height: 5),
-                pw.Center(
-                  child: pw.Text(
-                    'Struk Pembayaran Internet',
-                    style: const pw.TextStyle(fontSize: 12),
-                  ),
-                ),
-                pw.Divider(thickness: 1, borderStyle: pw.BorderStyle.dashed),
-                pw.SizedBox(height: 10),
-                _buildRow('No. Tagihan:', bill.id?.toString() ?? '-'),
-                _buildRow('Tanggal:', bill.paymentDate ?? '-'),
-                _buildRow('Pelanggan:', user.name),
-                _buildRow('Periode:', bill.month),
-                _buildRow('Status:', bill.status.toUpperCase()),
-                pw.SizedBox(height: 10),
-                pw.Divider(thickness: 1, borderStyle: pw.BorderStyle.dashed),
-                pw.SizedBox(height: 10),
-                _buildRow(
-                  'TOTAL:',
-                  formatCurrency.format(bill.amount),
-                  isBold: true,
-                ),
-                pw.SizedBox(height: 10),
-                pw.Divider(thickness: 1, borderStyle: pw.BorderStyle.dashed),
-                pw.SizedBox(height: 10),
-                pw.Center(
-                  child: pw.Text(
-                    'Terima Kasih',
-                    style: pw.TextStyle(
-                      fontWeight: pw.FontWeight.bold,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-                pw.SizedBox(height: 5),
-                pw.Center(
-                  child: pw.Text(
-                    'Layanan Internet Terbaik Anda',
-                    style: const pw.TextStyle(fontSize: 10),
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-
-    await Printing.layoutPdf(
-      onLayout: (PdfPageFormat format) async => pdf.save(),
-      name: 'Struk_Tagihan_${user.name}_${bill.month}',
-    );
-  }
-
-  static pw.Widget _buildRow(String label, String value,
-      {bool isBold = false}) {
-    return pw.Padding(
-      padding: const pw.EdgeInsets.symmetric(vertical: 2),
-      child: pw.Row(
-        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-        children: [
-          pw.Text(
-            label,
-            style: pw.TextStyle(
-              fontSize: 10,
-              fontWeight: isBold ? pw.FontWeight.bold : pw.FontWeight.normal,
-            ),
-          ),
-          pw.Text(
-            value,
-            style: pw.TextStyle(
-              fontSize: 10,
-              fontWeight: isBold ? pw.FontWeight.bold : pw.FontWeight.normal,
-            ),
-          ),
-        ],
-      ),
-    );
+    _bluetooth.isConnected.then((isConnected) {
+      if (isConnected == true) {
+        _bluetooth.printCustom("WIFA DWIAULIA", 2, 1);
+        _bluetooth.printNewLine();
+        _bluetooth.printCustom("Struk Pembayaran Internet", 1, 1);
+        _bluetooth.printCustom("--------------------------------", 1, 1);
+        _bluetooth.printLeftRight("No. Tagihan", bill.id?.toString() ?? '-', 1);
+        _bluetooth.printLeftRight("Tanggal", bill.paymentDate ?? '-', 1);
+        _bluetooth.printLeftRight("Pelanggan", user.name, 1);
+        _bluetooth.printLeftRight("Periode", bill.month, 1);
+        _bluetooth.printLeftRight("Status", bill.status.toUpperCase(), 1);
+        _bluetooth.printCustom("--------------------------------", 1, 1);
+        _bluetooth.printLeftRight("TOTAL", formatCurrency.format(bill.amount), 1);
+        _bluetooth.printCustom("--------------------------------", 1, 1);
+        _bluetooth.printNewLine();
+        _bluetooth.printCustom("Terima Kasih", 1, 1);
+        _bluetooth.printCustom("Layanan Internet Terbaik Anda", 1, 1);
+        _bluetooth.printNewLine();
+        _bluetooth.printNewLine();
+        _bluetooth.printNewLine();
+        _bluetooth.paperCut();
+        
+        // Putus koneksi setelah selesai
+        _bluetooth.disconnect();
+      }
+    });
   }
 }

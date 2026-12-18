@@ -7,6 +7,7 @@ import '../../data/models/user_model.dart';
 import '../shared/theme.dart';
 import '../auth/login_screen.dart';
 import 'manage_payment_methods_screen.dart';
+import '../../data/database_helper.dart';
 
 class AdminDashboard extends StatelessWidget {
   const AdminDashboard({super.key});
@@ -63,7 +64,7 @@ class AdminDashboard extends StatelessWidget {
                     obscureText: true,
                     validator: (val) {
                       if (val == null || val.isEmpty) return 'Password lama wajib diisi';
-                      if (val != user.password) return 'Password lama tidak sesuai';
+                      if (DatabaseHelper.instance.hashPassword(val) != user.password) return 'Password lama tidak sesuai';
                       return null;
                     },
                   ),
@@ -97,7 +98,7 @@ class AdminDashboard extends StatelessWidget {
                       onPressed: () async {
                         if (!formKey.currentState!.validate()) return;
                         final updatedUser = user.copyWith(
-                          password: newPasswordController.text,
+                          password: DatabaseHelper.instance.hashPassword(newPasswordController.text),
                         );
                         final success = await authProvider.updateProfile(
                           updatedUser,
@@ -150,7 +151,7 @@ class AdminDashboard extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppTheme.background,
       appBar: AppBar(
-        title: const Text('Admin Dwi_Aulia.Net'),
+        title: const Text('Admin WIFA DWIAULIA'),
         actions: [
           IconButton(
             icon: const Icon(Icons.vpn_key, color: AppTheme.primary),
@@ -232,7 +233,7 @@ class AdminDashboard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      adminUser?.name ?? 'Admin Dwi Aulia Net',
+                      adminUser?.name ?? 'Admin WIFA DWIAULIA',
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 22,
@@ -250,7 +251,7 @@ class AdminDashboard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Text(
-                        'DWI AULIA NET CORE SYSTEM',
+                        'WIFA DWIAULIA CORE SYSTEM',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 10,

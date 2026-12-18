@@ -6,6 +6,7 @@ import '../shared/theme.dart';
 import '../shared/widgets/custom_button.dart';
 import '../shared/widgets/custom_text_field.dart';
 import '../auth/login_screen.dart';
+import '../../data/database_helper.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -60,8 +61,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     label: 'Nama Lengkap',
                     hint: 'Nama lengkap Anda',
                     prefixIcon: Icons.badge_outlined,
-                    validator: (val) =>
-                        val!.isEmpty ? 'Nama tidak boleh kosong' : null,
+                    enabled: false,
                   ),
                   const SizedBox(height: 16),
 
@@ -71,7 +71,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     hint: 'Contoh: 0812xxxxxxxx',
                     prefixIcon: Icons.phone_iphone,
                     keyboardType: TextInputType.phone,
-                    validator: (val) => val!.isEmpty
+                    validator: (val) => val == null || val.isEmpty
                         ? 'Nomor telepon tidak boleh kosong'
                         : null,
                   ),
@@ -83,8 +83,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     hint: 'Alamat lengkap rumah Anda',
                     prefixIcon: Icons.home_outlined,
                     maxLines: 2,
-                    validator: (val) =>
-                        val!.isEmpty ? 'Alamat tidak boleh kosong' : null,
+                    enabled: false,
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Alamat pemasangan hanya dapat diubah oleh admin.',
+                    style: TextStyle(fontSize: 12, color: AppTheme.textLight),
                   ),
                   const SizedBox(height: 30),
 
@@ -94,9 +98,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       if (!formKey.currentState!.validate()) return;
 
                       final updatedUser = user.copyWith(
-                        name: nameController.text.trim(),
                         phone: phoneController.text.trim(),
-                        address: addressController.text.trim(),
                       );
 
                       final success = await authProvider.updateProfile(
@@ -170,7 +172,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     isPassword: true,
                     validator: (val) {
                       if (val == null || val.isEmpty) return 'Password lama wajib diisi';
-                      if (val != user.password) return 'Password lama tidak sesuai';
+                      if (DatabaseHelper.instance.hashPassword(val) != user.password) return 'Password lama tidak sesuai';
                       return null;
                     },
                   ),
@@ -191,7 +193,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     onPressed: () async {
                       if (!formKey.currentState!.validate()) return;
                       final updatedUser = user.copyWith(
-                        password: newPasswordController.text,
+                        password: DatabaseHelper.instance.hashPassword(newPasswordController.text),
                       );
                       final success = await authProvider.updateProfile(
                         updatedUser,

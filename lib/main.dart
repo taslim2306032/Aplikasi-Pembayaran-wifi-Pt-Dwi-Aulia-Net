@@ -8,6 +8,7 @@ import 'providers/customer_provider.dart';
 import 'providers/notification_provider.dart';
 import 'ui/shared/theme.dart';
 import 'ui/splash/splash_screen.dart';
+import 'services/push_notification_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,6 +34,9 @@ void main() async {
     }
   }
 
+  // Initialize OneSignal
+  await PushNotificationService.initialize();
+
   runApp(
     MultiProvider(
       providers: [
@@ -52,7 +56,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Dwi_Aulia.Net',
+      title: 'WIFA DWIAULIA',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       home: const SplashScreen(),

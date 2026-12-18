@@ -6,7 +6,6 @@ import '../../providers/customer_provider.dart';
 import '../shared/theme.dart';
 import '../shared/widgets/custom_button.dart';
 import '../shared/widgets/custom_text_field.dart';
-import 'register_screen.dart';
 import '../admin/admin_main_navigation.dart';
 import '../customer/customer_main_navigation.dart';
 import '../shared/widgets/user_guide_button.dart';
@@ -117,7 +116,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 24),
               // Title
               Text(
-                'Dwi_Aulia.Net',
+                'WIFA DWIAULIA',
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   fontSize: 28,
                   color: AppTheme.primary,
@@ -127,7 +126,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 8),
               const Text(
-                'Kelola dan bayar tagihan internet Dwi Aulia Net Anda dengan mudah.',
+                'Kelola dan bayar tagihan internet WIFA DWIAULIA Anda dengan mudah.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppTheme.textLight, fontSize: 14),
               ),
@@ -188,35 +187,12 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
 
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
 
-              // Direct Link to Register
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text(
-                    'Pelanggan baru? ',
-                    style: TextStyle(color: AppTheme.textLight),
-                  ),
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const RegisterScreen(),
-                        ),
-                      );
-                    },
-                    child: const Text(
-                      'Daftar Sekarang',
-                      style: TextStyle(
-                        color: AppTheme.primary,
-                        fontWeight: FontWeight.bold,
-                        decoration: TextDecoration.underline,
-                      ),
-                    ),
-                  ),
-                ],
+              const Text(
+                'Belum punya akun? Silakan hubungi Admin WIFA DWIAULIA untuk pendaftaran.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AppTheme.textLight, fontSize: 13),
               ),
               const SizedBox(height: 24),
 
@@ -268,7 +244,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       _buildContactRow(
                         Icons.location_on_rounded,
                         'Kantor',
-                        'Kunjungi kantor Dwi Aulia Net',
+                        'Kunjungi kantor WIFA DWIAULIA',
                         AppTheme.primary,
                       ),
                     ],

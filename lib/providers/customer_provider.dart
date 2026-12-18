@@ -4,6 +4,7 @@ import '../data/models/package_model.dart';
 import '../data/models/bill_model.dart';
 import '../data/models/complaint_model.dart';
 import '../data/models/payment_method_model.dart';
+import '../services/push_notification_service.dart';
 
 class CustomerProvider with ChangeNotifier {
   final DatabaseHelper _dbHelper = DatabaseHelper.instance;
@@ -87,6 +88,14 @@ class CustomerProvider with ChangeNotifier {
         final rows = await _dbHelper.updateBill(updatedBill);
         if (rows > 0) {
           _bills[billIndex] = updatedBill;
+          
+          // OneSignal: Notify admin about the payment
+          PushNotificationService.sendNotification(
+            targetExternalId: 'admin',
+            title: 'Pembayaran Baru',
+            message: 'Tagihan bulan ${updatedBill.month} telah dibayar dan menunggu verifikasi.',
+          );
+
           _isLoading = false;
           notifyListeners();
           return true;
@@ -123,6 +132,14 @@ class CustomerProvider with ChangeNotifier {
       final id = await _dbHelper.insertComplaint(newComplaint);
       if (id > 0) {
         _complaints.insert(0, newComplaint.copyWith(id: id));
+        
+        // OneSignal: Notify admin about the new complaint
+        PushNotificationService.sendNotification(
+          targetExternalId: 'admin',
+          title: 'Aduan Baru',
+          message: title,
+        );
+
         _isLoading = false;
         notifyListeners();
         return true;

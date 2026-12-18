@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../data/database_helper.dart';
 import '../data/models/user_model.dart';
 import '../data/models/bill_model.dart';
+import '../services/push_notification_service.dart';
 
 class AuthProvider with ChangeNotifier {
   UserModel? _currentUser;
@@ -19,6 +20,14 @@ class AuthProvider with ChangeNotifier {
       final user = await _dbHelper.login(username, password);
       if (user != null) {
         _currentUser = user;
+        
+        // OneSignal: set external user ID for targeted push notifications
+        if (user.role == 'admin') {
+          PushNotificationService.login('admin');
+        } else if (user.id != null) {
+          PushNotificationService.login(user.id.toString());
+        }
+
         _isLoading = false;
         notifyListeners();
         return true;
@@ -79,7 +88,7 @@ class AuthProvider with ChangeNotifier {
               userId: registeredUserId,
               month: currentMonthStr,
               amount: defaultPrice,
-              dueDate: '25 ${months[now.month - 1]} ${now.year}',
+              dueDate: '5 ${months[now.month - 1]} ${now.year}',
               status: 'unpaid',
             ),
           );
@@ -100,6 +109,7 @@ class AuthProvider with ChangeNotifier {
 
   Future<void> logout() async {
     _currentUser = null;
+    PushNotificationService.logout();
     notifyListeners();
   }
 

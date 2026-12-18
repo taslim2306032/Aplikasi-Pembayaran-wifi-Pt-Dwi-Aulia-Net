@@ -1,3 +1,4 @@
+import 'package:dwi_aulia_net/data/database_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/admin_provider.dart';
@@ -245,9 +246,7 @@ class _ManageCustomersScreenState extends State<ManageCustomersScreen> {
     final usernameController = TextEditingController(
       text: customer?.username ?? '',
     );
-    final passwordController = TextEditingController(
-      text: customer?.password ?? '',
-    );
+    final passwordController = TextEditingController();
     final phoneController = TextEditingController(text: customer?.phone ?? '');
     final addressController = TextEditingController(
       text: customer?.address ?? '',
@@ -319,9 +318,13 @@ class _ManageCustomersScreenState extends State<ManageCustomersScreen> {
                         hint: 'Password minimal 6 karakter',
                         prefixIcon: Icons.lock_outline,
                         isPassword: true, // tambahkan hide password
-                        validator: (value) => value!.length < 6
-                            ? 'Password minimal 6 karakter'
-                            : null,
+                        validator: (value) {
+                          if (isEdit && value!.isEmpty) return null;
+                          if (value!.length < 6) {
+                            return 'Password minimal 6 karakter';
+                          }
+                          return null;
+                        },
                       ),
                       const SizedBox(height: 16),
 
@@ -394,7 +397,9 @@ class _ManageCustomersScreenState extends State<ManageCustomersScreen> {
                           if (isEdit) {
                             final updatedUser = customer.copyWith(
                               username: usernameController.text.trim(),
-                              password: passwordController.text,
+                              password: passwordController.text.isNotEmpty 
+                                  ? DatabaseHelper.instance.hashPassword(passwordController.text) 
+                                  : customer.password,
                               name: nameController.text.trim(),
                               phone: phoneController.text.trim(),
                               address: addressController.text.trim(),

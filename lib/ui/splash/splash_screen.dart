@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import '../auth/login_screen.dart';
+import 'force_update_screen.dart';
+import '../../data/database_helper.dart';
 import '../shared/theme.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -36,14 +39,61 @@ class _SplashScreenState extends State<SplashScreen>
 
     _controller.forward();
 
-    Timer(const Duration(seconds: 3), () {
-      if (mounted) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const LoginScreen()),
-        );
+    _checkAppVersion();
+  }
+
+  Future<void> _checkAppVersion() async {
+    // Wait for animation to finish
+    await Future.delayed(const Duration(seconds: 3));
+    
+    if (!mounted) return;
+
+    try {
+      final appSettings = await DatabaseHelper.instance.getAppSettings();
+      if (appSettings != null && appSettings['min_version'] != null) {
+        final minVersionStr = appSettings['min_version'] as String;
+        final downloadUrl = appSettings['download_url'] as String? ?? 'https://play.google.com';
+
+        final packageInfo = await PackageInfo.fromPlatform();
+        final currentVersionStr = packageInfo.version;
+
+        // Simple version comparison (assumes format like "1.0.0")
+        final isOutdated = _isVersionOutdated(currentVersionStr, minVersionStr);
+
+        if (isOutdated && mounted) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (context) => ForceUpdateScreen(downloadUrl: downloadUrl),
+            ),
+          );
+          return;
+        }
       }
-    });
+    } catch (e) {
+      debugPrint("Error checking app version: $e");
+    }
+
+    if (mounted) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const LoginScreen()),
+      );
+    }
+  }
+
+  bool _isVersionOutdated(String current, String minimum) {
+    List<int> currentParts = current.split('.').map((e) => int.tryParse(e) ?? 0).toList();
+    List<int> minimumParts = minimum.split('.').map((e) => int.tryParse(e) ?? 0).toList();
+
+    for (int i = 0; i < 3; i++) {
+      int curr = i < currentParts.length ? currentParts[i] : 0;
+      int min = i < minimumParts.length ? minimumParts[i] : 0;
+
+      if (curr < min) return true;
+      if (curr > min) return false;
+    }
+    return false;
   }
 
   @override
@@ -88,15 +138,15 @@ class _SplashScreenState extends State<SplashScreen>
                           ),
                         ],
                       ),
-                      child: const Icon(
-                        Icons.wifi_rounded,
-                        size: 80,
-                        color: AppTheme.primary,
+                      child: Image.asset(
+                        'assets/images/logo.png',
+                        width: 80,
+                        height: 80,
                       ),
                     ),
                     const SizedBox(height: 24),
                     const Text(
-                      'Dwi_Aulia.Net',
+                      'WIFA DWIAULIA',
                       style: TextStyle(
                         fontSize: 32,
                         fontWeight: FontWeight.bold,

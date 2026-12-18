@@ -144,7 +144,7 @@ class NotificationService {
         );
         _addInAppNotification(notif);
         await showBrowserNotification(
-          title: '⚠️ Tagihan Overdue – Dwi Aulia Net',
+          title: '⚠️ Tagihan Overdue – WIFA DWIAULIA',
           body: notif.body,
         );
       } else if (diff == 0) {
@@ -160,7 +160,7 @@ class NotificationService {
         );
         _addInAppNotification(notif);
         await showBrowserNotification(
-          title: '🔔 Jatuh Tempo Hari Ini – Dwi Aulia Net',
+          title: '🔔 Jatuh Tempo Hari Ini – WIFA DWIAULIA',
           body: notif.body,
         );
       } else if (diff <= 3) {
@@ -176,7 +176,7 @@ class NotificationService {
         );
         _addInAppNotification(notif);
         await showBrowserNotification(
-          title: '📅 Pengingat Tagihan – Dwi Aulia Net',
+          title: '📅 Pengingat Tagihan – WIFA DWIAULIA',
           body: notif.body,
         );
       } else if (diff <= 7) {

@@ -121,7 +121,7 @@ class _ManagePackagesScreenState extends State<ManagePackagesScreen> {
                   CustomTextField(
                     controller: nameController,
                     label: 'Nama Paket',
-                    hint: 'Contoh: Dwi Aulia Net Gamer 50 Mbps',
+                    hint: 'Contoh: WIFA DWIAULIA Gamer 50 Mbps',
                     prefixIcon: Icons.wifi,
                     validator: (val) => val!.isEmpty ? 'Nama paket wajib diisi' : null,
                   ),

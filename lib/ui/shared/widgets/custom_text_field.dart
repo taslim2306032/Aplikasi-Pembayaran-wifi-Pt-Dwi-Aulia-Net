@@ -11,6 +11,8 @@ class CustomTextField extends StatefulWidget {
   final String? Function(String?)? validator;
   final Widget? suffixIcon;
   final int maxLines;
+  final bool enabled;
+  final bool readOnly;
 
   const CustomTextField({
     super.key,
@@ -23,6 +25,8 @@ class CustomTextField extends StatefulWidget {
     this.validator,
     this.suffixIcon,
     this.maxLines = 1,
+    this.enabled = true,
+    this.readOnly = false,
   });
 
   @override
@@ -58,6 +62,8 @@ class _CustomTextFieldState extends State<CustomTextField> {
           keyboardType: widget.keyboardType,
           maxLines: widget.maxLines,
           validator: widget.validator,
+          enabled: widget.enabled,
+          readOnly: widget.readOnly,
           decoration: InputDecoration(
             hintText: widget.hint,
             prefixIcon: Icon(widget.prefixIcon, color: AppTheme.textLight),
@@ -75,7 +81,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
                   )
                 : widget.suffixIcon,
             filled: true,
-            fillColor: Colors.white,
+            fillColor: widget.enabled ? Colors.white : const Color(0xFFF1F5F9),
             contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -92,6 +98,10 @@ class _CustomTextFieldState extends State<CustomTextField> {
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: const BorderSide(color: AppTheme.primaryDark, width: 1.5),
+            ),
+            disabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: AppTheme.border),
             ),
           ),
         ),

@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'package:crypto/crypto.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'models/user_model.dart';
 import 'models/package_model.dart';
@@ -12,14 +14,21 @@ class DatabaseHelper {
 
   SupabaseClient get _client => Supabase.instance.client;
 
+  String hashPassword(String password) {
+    var bytes = utf8.encode(password);
+    var digest = sha256.convert(bytes);
+    return digest.toString();
+  }
+
   // --- USER OPERATIONS ---
   Future<UserModel?> login(String username, String password) async {
     try {
+      final hashedPassword = hashPassword(password);
       final response = await _client
           .from('users')
           .select()
           .eq('username', username)
-          .eq('password', password)
+          .eq('password', hashedPassword)
           .maybeSingle();
       if (response != null) {
         return UserModel.fromMap(response);
@@ -34,6 +43,9 @@ class DatabaseHelper {
     try {
       final userMap = user.toMap();
       userMap.remove('id');
+      if (userMap['password'] != null) {
+        userMap['password'] = hashPassword(userMap['password'] as String);
+      }
       final response = await _client
           .from('users')
           .insert(userMap)
@@ -78,7 +90,9 @@ class DatabaseHelper {
 
   Future<int> updateUser(UserModel user) async {
     try {
-      await _client.from('users').update(user.toMap()).eq('id', user.id!);
+      final data = user.toMap();
+      data.remove('id'); // Remove id to avoid primary key update error
+      await _client.from('users').update(data).eq('id', user.id!);
       return 1;
     } catch (e) {
       print('Supabase updateUser error: $e');
@@ -88,6 +102,10 @@ class DatabaseHelper {
 
   Future<int> deleteUser(int id) async {
     try {
+      // Manual cascade delete to avoid foreign key constraint errors
+      await _client.from('bills').delete().eq('user_id', id);
+      await _client.from('complaints').delete().eq('user_id', id);
+
       await _client.from('users').delete().eq('id', id);
       return 1;
     } catch (e) {
@@ -409,6 +427,20 @@ class DatabaseHelper {
     } catch (e) {
       print('Supabase deletePaymentMethod error: $e');
       return 0;
+    }
+  }
+
+  // --- APP SETTINGS OPERATIONS ---
+  Future<Map<String, dynamic>?> getAppSettings() async {
+    try {
+      final response = await _client
+          .from('app_settings')
+          .select()
+          .maybeSingle();
+      return response;
+    } catch (e) {
+      print('Supabase getAppSettings error: $e');
+      return null;
     }
   }
 }

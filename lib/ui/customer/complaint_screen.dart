@@ -19,6 +19,13 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _descController = TextEditingController();
+  
+  String? _selectedJenisAduan;
+  final List<String> _jenisAduanList = [
+    'Jalur dan gangguan alat',
+    'Internet lambat',
+    'Pengaduan pembayaran',
+  ];
 
   @override
   void dispose() {
@@ -30,6 +37,9 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
   void _showAddComplaintSheet(BuildContext context) {
     _titleController.clear();
     _descController.clear();
+    setState(() {
+      _selectedJenisAduan = null;
+    });
 
     showModalBottomSheet(
       context: context,
@@ -66,6 +76,34 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
                     style: TextStyle(fontSize: 12, color: AppTheme.textLight),
                   ),
                   const SizedBox(height: 20),
+                  
+                  DropdownButtonFormField<String>(
+                    value: _selectedJenisAduan,
+                    decoration: InputDecoration(
+                      labelText: 'Jenis Aduan',
+                      prefixIcon: const Icon(Icons.category_outlined),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    items: _jenisAduanList.map((String value) {
+                      return DropdownMenuItem<String>(
+                        value: value,
+                        child: Text(value),
+                      );
+                    }).toList(),
+                    onChanged: (newValue) {
+                      setState(() {
+                        _selectedJenisAduan = newValue;
+                        // Auto-fill title based on type if empty
+                        if (_titleController.text.isEmpty && newValue != null) {
+                          _titleController.text = newValue;
+                        }
+                      });
+                    },
+                    validator: (val) => val == null ? 'Pilih jenis aduan terlebih dahulu' : null,
+                  ),
+                  const SizedBox(height: 16),
                   
                   CustomTextField(
                     controller: _titleController,
@@ -109,10 +147,23 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
                           ),
                         );
                         
-                        // Nomor WhatsApp teknisi 
-                        const technicianPhone = '081324508868';
+                        // Menentukan teknisi berdasarkan jenis aduan
+                        String technicianPhone = '081324508868'; // default
+                        String technicianName = 'Teknisi';
                         
-                        final message = 'Halo Teknisi, saya ingin melaporkan kendala jaringan:\n\n'
+                        if (_selectedJenisAduan == 'Jalur dan gangguan alat') {
+                          technicianName = 'Teknisi Obat';
+                          technicianPhone = '081324508868'; // Ganti dengan nomor asli teknisi Obat
+                        } else if (_selectedJenisAduan == 'Internet lambat') {
+                          technicianName = 'Teknisi Rizal';
+                          technicianPhone = '081324508868'; // Ganti dengan nomor asli teknisi Rizal
+                        } else if (_selectedJenisAduan == 'Pengaduan pembayaran') {
+                          technicianName = 'Teknisi Jamil';
+                          technicianPhone = '081324508868'; // Ganti dengan nomor asli teknisi Jamil
+                        }
+                        
+                        final message = 'Halo $technicianName, saya ingin melaporkan kendala:\n\n'
+                                        '*Jenis Aduan*: $_selectedJenisAduan\n'
                                         '*Judul*: ${_titleController.text.trim()}\n'
                                         '*Deskripsi*: ${_descController.text.trim()}';
                                         

@@ -5,6 +5,7 @@ import '../data/models/package_model.dart';
 import '../data/models/bill_model.dart';
 import '../data/models/complaint_model.dart';
 import '../data/models/payment_method_model.dart';
+import '../services/push_notification_service.dart';
 
 class AdminProvider with ChangeNotifier {
   final DatabaseHelper _dbHelper = DatabaseHelper.instance;
@@ -267,6 +268,14 @@ class AdminProvider with ChangeNotifier {
     final id = await _dbHelper.insertBill(newBill);
     if (id > 0) {
       await fetchBills();
+      
+      // OneSignal: Notify customer about new bill
+      PushNotificationService.sendNotification(
+        targetExternalId: userId.toString(),
+        title: 'Tagihan Baru',
+        message: 'Tagihan bulan $month telah diterbitkan.',
+      );
+
       notifyListeners();
       return true;
     }
@@ -299,8 +308,17 @@ class AdminProvider with ChangeNotifier {
               dueDate: dueDate,
               status: 'unpaid',
             );
-            await _dbHelper.insertBill(newBill);
-            successCount++;
+            final id = await _dbHelper.insertBill(newBill);
+            if (id > 0) {
+              successCount++;
+              
+              // OneSignal: Notify customer about new bill
+              PushNotificationService.sendNotification(
+                targetExternalId: userId.toString(),
+                title: 'Tagihan Baru',
+                message: 'Tagihan bulan $month telah diterbitkan.',
+              );
+            }
           }
         }
       }

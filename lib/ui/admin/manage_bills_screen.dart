@@ -322,7 +322,7 @@ class _ManageBillsScreenState extends State<ManageBillsScreen>
                           'Print Struk',
                           style: TextStyle(fontSize: 12),
                         ),
-                        onPressed: () => PrintService.printBillReceipt(bill, user),
+                        onPressed: () => PrintService.printBillReceipt(context, bill, user),
                       ),
                       const SizedBox(width: 8),
                     ],
