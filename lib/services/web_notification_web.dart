@@ -1,4 +1,4 @@
-import 'dart:js_interop';
+﻿import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
 Future<bool> requestWebPermission() async {
@@ -46,3 +46,4 @@ void showWebNotification({
     (notifClass as JSFunction).callAsConstructor(title.toJS, options);
   } catch (e) {}
 }
+

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:dwi_aulia_net/providers/auth_provider.dart';
@@ -41,6 +41,7 @@ class _CustomerDashboardState extends State<CustomerDashboard> {
           listen: false,
         );
         await notifProvider.initialize();
+        if (!mounted) return;
         final authProvider = Provider.of<AuthProvider>(context, listen: false);
         final customerProvider = Provider.of<CustomerProvider>(
           context,
@@ -113,6 +114,7 @@ class _CustomerDashboardState extends State<CustomerDashboard> {
     final user = authProvider.currentUser!;
     final package = customerProvider.activePackage;
     final unpaidBills = customerProvider.unpaidBills;
+    final pendingBills = customerProvider.pendingBills;
 
     return Scaffold(
       backgroundColor: AppTheme.background,
@@ -310,62 +312,8 @@ class _CustomerDashboardState extends State<CustomerDashboard> {
                     ),
                     const SizedBox(height: 12),
 
-                    if (unpaidBills.isEmpty)
-                      // No Unpaid Bills Card
-                      Card(
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          side: const BorderSide(color: AppTheme.border),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(20.0),
-                          child: Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: AppTheme.success.withValues(
-                                    alpha: 0.1,
-                                  ),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.check,
-                                  color: AppTheme.success,
-                                  size: 30,
-                                ),
-                              ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: const [
-                                    Text(
-                                      'Semua Tagihan Lunas',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 15,
-                                        color: AppTheme.textDark,
-                                      ),
-                                    ),
-                                    SizedBox(height: 4),
-                                    Text(
-                                      'Terima kasih telah membayar tagihan WIFA DWIAULIA tepat waktu.',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppTheme.textLight,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      )
-                    else ...[
-                      // Has Unpaid Bill Card
+                    if (unpaidBills.isNotEmpty) ...[
+                      // Has Unpaid / Rejected Bill Card
                       ...unpaidBills.map((bill) {
                         return Card(
                           elevation: 3,
@@ -480,7 +428,114 @@ class _CustomerDashboardState extends State<CustomerDashboard> {
                           ),
                         );
                       }),
-                    ],
+                    ] else if (pendingBills.isNotEmpty) ...[
+                      ...pendingBills.map((bill) {
+                        return Card(
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            side: BorderSide(color: Colors.orange.withValues(alpha: 0.4)),
+                          ),
+                          color: Colors.orange.withValues(alpha: 0.04),
+                          child: Padding(
+                            padding: const EdgeInsets.all(20.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(10),
+                                      decoration: BoxDecoration(
+                                        color: Colors.orange.withValues(alpha: 0.12),
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(Icons.schedule_rounded, color: Colors.orange, size: 28),
+                                    ),
+                                    const SizedBox(width: 14),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          const Text(
+                                            'Menunggu Validasi Admin',
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 15,
+                                              color: AppTheme.textDark,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            'Bukti pembayaran  sedang diperiksa oleh Admin WIFA DWIAULIA.',
+                                            style: const TextStyle(fontSize: 12, color: AppTheme.textLight),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const StatusBadge(status: 'pending'),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    const Text('Nominal', style: TextStyle(fontSize: 12, color: AppTheme.textLight)),
+                                    Text(
+                                      _formatRupiah(bill.amount),
+                                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppTheme.textDark),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }),
+                    ] else
+                      Card(
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          side: const BorderSide(color: AppTheme.border),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(20.0),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: AppTheme.success.withValues(alpha: 0.1),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(Icons.check, color: AppTheme.success, size: 30),
+                              ),
+                              const SizedBox(width: 16),
+                              const Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Semua Tagihan Lunas',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 15,
+                                        color: AppTheme.textDark,
+                                      ),
+                                    ),
+                                    SizedBox(height: 4),
+                                    Text(
+                                      'Terima kasih telah membayar tagihan WIFA DWIAULIA tepat waktu.',
+                                      style: TextStyle(fontSize: 12, color: AppTheme.textLight),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -561,3 +616,5 @@ class _CustomerDashboardState extends State<CustomerDashboard> {
     );
   }
 }
+
+

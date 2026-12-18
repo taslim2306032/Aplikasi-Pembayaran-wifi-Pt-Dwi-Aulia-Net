@@ -1,13 +1,16 @@
+﻿import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
-import 'package:intl/intl.dart';
 import 'package:image_picker/image_picker.dart';
-import 'dart:io';
-import 'package:flutter/foundation.dart' show kIsWeb;
-import '../../providers/customer_provider.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+
 import '../../data/models/bill_model.dart';
 import '../../data/models/payment_method_model.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/customer_provider.dart';
 import '../shared/theme.dart';
 import '../shared/widgets/custom_button.dart';
 
@@ -28,7 +31,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
   Uint8List? _webImage; // For web preview
   final ImagePicker _picker = ImagePicker();
 
-  final double _adminFee = 2500.0;
+  static const double _adminFee = 2500.0;
 
   void _processPayment() async {
     if (_selectedMethod == null) return;
@@ -61,6 +64,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
         bytes,
       );
 
+      if (!mounted) return;
       setState(() {
         _isProcessing = false;
         if (success) {
@@ -77,6 +81,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
         }
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() => _isProcessing = false);
       final errorMsg = e.toString();
       String userFriendlyError = 'Terjadi kesalahan: $errorMsg';
@@ -98,26 +103,27 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   Future<void> _pickImage() async {
     try {
-      print("Tombol pilih foto diklik...");
       final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
       if (image != null) {
-        print("Foto terpilih: ${image.name}");
         if (kIsWeb) {
           final bytes = await image.readAsBytes();
+          if (!mounted) return;
           setState(() {
             _webImage = bytes;
             _receiptImage = image;
           });
         } else {
+          if (!mounted) return;
           setState(() {
             _receiptImage = image;
           });
         }
-      } else {
-        print("Pemilihan foto dibatalkan");
       }
     } catch (e) {
-      print("Error picking image: $e");
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal memilih foto: $e')),
+      );
     }
   }
 
@@ -173,7 +179,15 @@ class _PaymentScreenState extends State<PaymentScreen> {
               const SizedBox(height: 40),
               CustomButton(
                 text: 'Kembali ke Dashboard',
-                onPressed: () => Navigator.pop(context),
+                onPressed: () async {
+                  final auth = Provider.of<AuthProvider>(context, listen: false);
+                  final user = auth.currentUser;
+                  if (user != null) {
+                    await Provider.of<CustomerProvider>(context, listen: false)
+                        .fetchCustomerData(user.id!, user.packageId);
+                  }
+                  if (context.mounted) Navigator.pop(context);
+                },
               ),
             ],
           ),
@@ -213,7 +227,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
               child: Column(
                 children: [
                   Text(
-                    'Total Tagihan',
+                    'Total Transfer (termasuk biaya admin)',
                     style: TextStyle(fontSize: 14, color: AppTheme.textLight),
                   ),
                   const SizedBox(height: 8),
@@ -228,6 +242,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
                       fontWeight: FontWeight.bold,
                       color: AppTheme.primary,
                     ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Tagihan ${NumberFormat.currency(locale: 'id_ID', symbol: 'Rp', decimalDigits: 0).format(widget.bill.amount)} + Biaya admin ${NumberFormat.currency(locale: 'id_ID', symbol: 'Rp', decimalDigits: 0).format(_adminFee)}',
+                    style: const TextStyle(fontSize: 12, color: AppTheme.textLight),
                   ),
                   const SizedBox(height: 16),
                   Container(
@@ -290,8 +309,14 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   const SizedBox(height: 32),
 
                   CustomButton(
-                    text: 'Bayar Sekarang',
+                    text: 'Kirim Bukti Pembayaran',
                     onPressed: _selectedMethod == null ? null : _processPayment,
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Catatan: nominal tagihan yang diverifikasi admin tetap sesuai tagihan (biaya admin ditampilkan sebagai rincian transfer).',
+                    style: TextStyle(fontSize: 11, color: AppTheme.textLight),
+                    textAlign: TextAlign.center,
                   ),
                 ],
               ),
@@ -504,3 +529,5 @@ class _PaymentScreenState extends State<PaymentScreen> {
     );
   }
 }
+
+

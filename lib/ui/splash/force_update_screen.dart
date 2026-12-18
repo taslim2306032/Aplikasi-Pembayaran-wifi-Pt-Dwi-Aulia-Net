@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../shared/theme.dart';
 import '../shared/widgets/custom_button.dart';
@@ -70,3 +70,4 @@ class ForceUpdateScreen extends StatelessWidget {
     );
   }
 }
+

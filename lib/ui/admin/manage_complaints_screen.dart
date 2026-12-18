@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../providers/admin_provider.dart';
@@ -54,19 +54,19 @@ class _ManageComplaintsScreenState extends State<ManageComplaintsScreen> {
             onPressed: () async {
               Navigator.pop(context); // Close dialog
               final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+              final messenger = ScaffoldMessenger.of(context);
               final successCount = await adminProvider.deleteMultipleComplaints(_selectedIds.toList());
-              
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('$successCount pengaduan berhasil dihapus'),
-                    backgroundColor: AppTheme.success,
-                  ),
-                );
-                setState(() {
-                  _selectedIds.clear();
-                });
-              }
+
+              if (!mounted) return;
+              messenger.showSnackBar(
+                SnackBar(
+                  content: Text('$successCount pengaduan berhasil dihapus'),
+                  backgroundColor: AppTheme.success,
+                ),
+              );
+              setState(() {
+                _selectedIds.clear();
+              });
             },
             child: const Text('Hapus', style: TextStyle(color: Colors.white)),
           ),
@@ -334,3 +334,6 @@ class _ManageComplaintsScreenState extends State<ManageComplaintsScreen> {
     }
   }
 }
+
+
+

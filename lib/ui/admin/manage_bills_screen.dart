@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:dwi_aulia_net/data/models/package_model.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -501,22 +501,22 @@ class _ManageBillsScreenState extends State<ManageBillsScreen>
     }
 
     final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+    final messenger = ScaffoldMessenger.of(context);
     final _ = await adminProvider.verifyPayment(
       billId,
       isApproved,
       adminNote: reason,
     );
 
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            isApproved ? 'Pembayaran Berhasil Disetujui' : 'Pembayaran Ditolak',
-          ),
-          backgroundColor: isApproved ? AppTheme.success : AppTheme.primary,
+    if (!mounted) return;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          isApproved ? 'Pembayaran Berhasil Disetujui' : 'Pembayaran Ditolak',
         ),
-      );
-    }
+        backgroundColor: isApproved ? AppTheme.success : AppTheme.primary,
+      ),
+    );
   }
 
   void _showGenerateBillForm() {
@@ -1015,3 +1015,6 @@ class _ManageBillsScreenState extends State<ManageBillsScreen>
     );
   }
 }
+
+
+

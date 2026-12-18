@@ -81,14 +81,17 @@ class AuthProvider with ChangeNotifier {
             "Januari", "Februari", "Maret", "April", "Mei", "Juni",
             "Juli", "Agustus", "September", "Oktober", "November", "Desember"
           ];
-          final currentMonthStr = "${months[now.month - 1]} ${now.year}";
+          // Jika daftar setelah tanggal 5, jatuh tempo mulai bulan berikutnya.
+          final due = now.day > 5 ? DateTime(now.year, now.month + 1, 5) : DateTime(now.year, now.month, 5);
+          final billMonth = "${months[due.month - 1]} ${due.year}";
+          final dueDateStr = '5 ${months[due.month - 1]} ${due.year}';
           
           await _dbHelper.insertBill(
             BillModel(
               userId: registeredUserId,
-              month: currentMonthStr,
+              month: billMonth,
               amount: defaultPrice,
-              dueDate: '5 ${months[now.month - 1]} ${now.year}',
+              dueDate: dueDateStr,
               status: 'unpaid',
             ),
           );
